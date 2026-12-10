@@ -1,0 +1,62 @@
+[
+  {
+    "requested": {
+      "thought_level": "low"
+    },
+    "evidence": [
+      {
+        "method": "session/new",
+        "config_id": null,
+        "model": "gemini-4-neon",
+        "thinking_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "model",
+        "model": "gemini-4-neon",
+        "thinking_level": "high"
+      }
+    ],
+    "agent": {
+      "name": "antigravity-acp",
+      "version": "1.5.2"
+    },
+    "stop_reason": "end_turn",
+    "error": "ACP error",
+    "elapsed_s": 11.563,
+    "arm": "thought_level"
+  },
+  {
+    "requested": {
+      "thinking_level": "low"
+    },
+    "evidence": [
+      {
+        "method": "session/new",
+        "config_id": null,
+        "model": "gemini-4-neon",
+        "thinking_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "model",
+        "model": "gemini-4-neon",
+        "thinking_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "thinking_level",
+        "model": "gemini-4-neon",
+        "thinking_level": "low"
+      }
+    ],
+    "agent": {
+      "name": "antigravity-acp",
+      "version": "1.5.2"
+    },
+    "stop_reason": "end_turn",
+    "error": "ACP error",
+    "elapsed_s": 13.016,
+    "arm": "thinking_level"
+  }
+]

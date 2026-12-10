@@ -1,0 +1,8 @@
+{
+  "protocol": "post-hoc active-file sharing denial; dropped ID 4, append ID 5 after unlock",
+  "platform": "Windows",
+  "variant": "luna-skill-2",
+  "revision": "f75a95d6cbe60d00938d26ab4a568e13b738c2d3",
+  "patch_file": null,
+  "status": "no_delivered_patch"
+}

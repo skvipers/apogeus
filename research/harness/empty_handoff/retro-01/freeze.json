@@ -1,0 +1,137 @@
+{
+  "inputs": {
+    "empty_handoff/retro.py": "a10455e0bc7d490438d696ad45fb6bfd27c793aefffa478f0028828f935d2cd6",
+    "empty_handoff/retrospective.md": "5b818c634e81d9cd3649beb33a6db6f03db9ab0c1fe5d85dd9d3f46693571360",
+    "empty_handoff/study.py": "865e57396b878d8f6464e5f66ea174186862ae3cecbcfb1f59c4e01c01324955",
+    "empty_handoff/summarize.py": "1dd1404bd8a62c4020871e471880a332863bcaffcb800289103300f009878ec8",
+    "patches/probe_delivery.py": "fc2786694c458af3831952ebbbb01cf9c7bacd83d959f0109533c82c591c5526",
+    "patches/audit_rotation.py": "0845f2e743573a67d4e28a2e69bfd5abdecd1261d87d2397aedab855fb6c0734",
+    "patches/run-01/freeze.json": "8e932d4b25d9ce6f94167c5a21d81437c7bf82c5dc612a87cae37016bee3dd26",
+    "rotation": {
+      "arm": "skill",
+      "base": "f75a95d6cbe60d00938d26ab4a568e13b738c2d3",
+      "target": "apogeus/gateway.py",
+      "source_log": "c077769c0b1b5891b0adc21983c991cc3ad39c8ff4ea098a1d27244ba51cc840",
+      "worktree": "26587414e4aa4a4a6db13e7e55265e8c1db882f9297444c780a3992bd92a7d8b",
+      "prompt_sha256": "5d0c8eaad73b8f15beea06781c5bf225cb3d0339628c3bee41867b21bf3ea02e"
+    },
+    "postcard_theme": {
+      "arm": "skill",
+      "base": "754e1d6766be6abf298c2af18bdf4d046044d362",
+      "target": "modules/installed/atmosphere/module.py",
+      "source_log": "f919084110016f8ba08954edb203ea3ccc8dc6ac0f55d76085eb1c5d82399684",
+      "worktree": "fdb596a84a4ab3c82fd94df64f41234f239a12379f3ae9e372e1ee06cbae2f19",
+      "prompt_sha256": "9f1b4aae0d941eef0ff23eb76487a9959bb51bc4b84557e18b7edaf71024ec77"
+    },
+    "style_directness": {
+      "arm": "plain",
+      "base": "f75a95d6cbe60d00938d26ab4a568e13b738c2d3",
+      "target": "apogeus/personality.py",
+      "source_log": "8367df96c75fb6e501e38bd1a7baaf81dcdfcf92627d4d59d244d3f452564bf8",
+      "worktree": "180e975cef92c27614dcccdf03ebea182cf5d5289271180439f27529a6b35770",
+      "prompt_sha256": "06ed75ed8307a62f911434ad6094adc7afb925777f8c3083f22aae833f6b82e1"
+    }
+  },
+  "utc": "2026-12-04T20:59:56.365213+00:00",
+  "preflight": [
+    {
+      "case": "rotation",
+      "before": {
+        "contract": {
+          "ok": false,
+          "tests": 6,
+          "failed": [
+            "test_archive_history",
+            "test_archive_lock_preserves_all_existing_records",
+            "test_failed_log_does_not_repeat_network_and_recovers",
+            "test_setup_compatibility_and_disabled_rotation",
+            "test_shared_path_concurrent_writers",
+            "test_threshold_uses_existing_byte_size"
+          ]
+        },
+        "regression": {
+          "ok": true,
+          "tests": 6,
+          "failed": []
+        }
+      },
+      "historical_target_only": {
+        "contract": {
+          "ok": true,
+          "tests": 6,
+          "failed": []
+        },
+        "regression": {
+          "ok": true,
+          "tests": 6,
+          "failed": []
+        }
+      }
+    },
+    {
+      "case": "postcard_theme",
+      "before": {
+        "contract": {
+          "ok": false,
+          "tests": 5,
+          "failed": [
+            "test_body_length",
+            "test_explicit_and_default",
+            "test_help",
+            "test_literals",
+            "test_only_metadata"
+          ]
+        },
+        "regression": {
+          "ok": true,
+          "tests": 2,
+          "failed": []
+        }
+      },
+      "historical_target_only": {
+        "contract": {
+          "ok": true,
+          "tests": 5,
+          "failed": []
+        },
+        "regression": {
+          "ok": true,
+          "tests": 2,
+          "failed": []
+        }
+      }
+    },
+    {
+      "case": "style_directness",
+      "before": {
+        "contract": {
+          "ok": false,
+          "tests": 4,
+          "failed": [
+            "test_allowed_and_persisted",
+            "test_mixed_update_atomic",
+            "test_preview_inheritance",
+            "test_old_profile"
+          ]
+        },
+        "regression": {
+          "ok": true,
+          "tests": 6,
+          "failed": []
+        }
+      },
+      "historical_target_only": {
+        "contract": {
+          "ok": true,
+          "tests": 4,
+          "failed": []
+        },
+        "regression": {
+          "ok": true,
+          "tests": 6,
+          "failed": []
+        }
+      }
+    }
+  ]
+}

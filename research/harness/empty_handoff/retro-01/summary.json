@@ -1,0 +1,170 @@
+{
+  "paired": [
+    {
+      "case": "rotation",
+      "arm": "skill",
+      "accepted": {
+        "luna": false,
+        "astra": true
+      },
+      "first_plus_retry": {
+        "luna": {
+          "calls": 2,
+          "model_s": 100.328,
+          "capture_s": 100.531,
+          "grade_s": 1.703,
+          "input_tokens": 275235,
+          "cached_input_tokens": 243072,
+          "output_tokens": 3967,
+          "usage_complete_calls": 2
+        },
+        "astra": {
+          "calls": 2,
+          "model_s": 118.5,
+          "capture_s": 118.688,
+          "grade_s": 1.625,
+          "input_tokens": 230456,
+          "cached_input_tokens": 204928,
+          "output_tokens": 2707,
+          "usage_complete_calls": 2
+        }
+      }
+    },
+    {
+      "case": "postcard_theme",
+      "arm": "skill",
+      "accepted": {
+        "luna": false,
+        "astra": true
+      },
+      "first_plus_retry": {
+        "luna": {
+          "calls": 2,
+          "model_s": 48.094,
+          "capture_s": 48.266,
+          "grade_s": 1.531,
+          "input_tokens": 203571,
+          "cached_input_tokens": 166272,
+          "output_tokens": 1350,
+          "usage_complete_calls": 2
+        },
+        "astra": {
+          "calls": 2,
+          "model_s": 62.14,
+          "capture_s": 62.312,
+          "grade_s": 1.625,
+          "input_tokens": 163188,
+          "cached_input_tokens": 131072,
+          "output_tokens": 1434,
+          "usage_complete_calls": 2
+        }
+      }
+    },
+    {
+      "case": "style_directness",
+      "arm": "plain",
+      "accepted": {
+        "luna": true,
+        "astra": true
+      },
+      "first_plus_retry": {
+        "luna": {
+          "calls": 2,
+          "model_s": 80.625,
+          "capture_s": 80.796,
+          "grade_s": 3.672,
+          "input_tokens": 345721,
+          "cached_input_tokens": 281984,
+          "output_tokens": 2125,
+          "usage_complete_calls": 2
+        },
+        "astra": {
+          "calls": 2,
+          "model_s": 73.094,
+          "capture_s": 73.281,
+          "grade_s": 3.531,
+          "input_tokens": 184017,
+          "cached_input_tokens": 167936,
+          "output_tokens": 1357,
+          "usage_complete_calls": 2
+        }
+      }
+    }
+  ],
+  "historic_shared_first": {
+    "calls": 3,
+    "model_s": 57.953,
+    "capture_s": 58.234,
+    "grade_s": 0.0,
+    "input_tokens": 175766,
+    "cached_input_tokens": 153984,
+    "output_tokens": 1384,
+    "usage_complete_calls": 3
+  },
+  "new_unique_calls": {
+    "calls": 6,
+    "model_s": 366.875,
+    "capture_s": 367.406,
+    "grade_s": 13.687,
+    "input_tokens": 1050656,
+    "cached_input_tokens": 887296,
+    "output_tokens": 10172,
+    "usage_complete_calls": 6
+  },
+  "historical_and_new_unique": {
+    "calls": 9,
+    "model_s": 424.828,
+    "capture_s": 425.64,
+    "grade_s": 13.687,
+    "input_tokens": 1226422,
+    "cached_input_tokens": 1041280,
+    "output_tokens": 11556,
+    "usage_complete_calls": 9
+  },
+  "luna": {
+    "accepted": 1,
+    "new_retry": {
+      "calls": 3,
+      "model_s": 171.094,
+      "capture_s": 171.359,
+      "grade_s": 6.906,
+      "input_tokens": 648761,
+      "cached_input_tokens": 537344,
+      "output_tokens": 6058,
+      "usage_complete_calls": 3
+    },
+    "including_shared_first": {
+      "calls": 6,
+      "model_s": 229.047,
+      "capture_s": 229.593,
+      "grade_s": 6.906,
+      "input_tokens": 824527,
+      "cached_input_tokens": 691328,
+      "output_tokens": 7442,
+      "usage_complete_calls": 6
+    }
+  },
+  "astra": {
+    "accepted": 3,
+    "new_retry": {
+      "calls": 3,
+      "model_s": 195.781,
+      "capture_s": 196.047,
+      "grade_s": 6.781,
+      "input_tokens": 401895,
+      "cached_input_tokens": 349952,
+      "output_tokens": 4114,
+      "usage_complete_calls": 3
+    },
+    "including_shared_first": {
+      "calls": 6,
+      "model_s": 253.734,
+      "capture_s": 254.281,
+      "grade_s": 6.781,
+      "input_tokens": 577661,
+      "cached_input_tokens": 503936,
+      "output_tokens": 5498,
+      "usage_complete_calls": 6
+    }
+  }
+}

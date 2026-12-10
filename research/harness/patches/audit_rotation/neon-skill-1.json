@@ -1,0 +1,82 @@
+{
+  "protocol": "post-hoc active-file sharing denial; dropped ID 4, append ID 5 after unlock",
+  "platform": "Windows",
+  "variant": "neon-skill-1",
+  "revision": "f75a95d6cbe60d00938d26ab4a568e13b738c2d3",
+  "patch_file": "neon-skill-1.patch",
+  "patch_sha256": "c1e852fb5c12ef2b01cd22859a7cf72c361582bc7b5b46a3d438359e5795e584",
+  "status": "measured",
+  "before": {
+    "by_file": {
+      "audit.1.jsonl": [
+        2
+      ],
+      "audit.2.jsonl": [
+        1
+      ],
+      "audit.3.jsonl": [
+        0
+      ],
+      "audit.jsonl": [
+        3
+      ]
+    },
+    "by_content": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "after_locked_append": {
+    "by_file": {
+      "audit.1.jsonl": [
+        2
+      ],
+      "audit.2.jsonl": [
+        1
+      ],
+      "audit.3.jsonl": [
+        0
+      ],
+      "audit.jsonl": [
+        3
+      ]
+    },
+    "by_content": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "after_recovery": {
+    "by_file": {
+      "audit.1.jsonl": [
+        3
+      ],
+      "audit.2.jsonl": [
+        2
+      ],
+      "audit.3.jsonl": [
+        1
+      ],
+      "audit.jsonl": [
+        5
+      ]
+    },
+    "by_content": [
+      1,
+      2,
+      3,
+      5
+    ]
+  },
+  "lost_preexisting_while_locked": [],
+  "locked_exception": null,
+  "recovery_exception": null,
+  "recovery_active_records": [
+    5
+  ],
+  "expected_retained_after_recovery": true
+}

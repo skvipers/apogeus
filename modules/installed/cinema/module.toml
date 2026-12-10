@@ -1,0 +1,19 @@
+id = "cinema"
+name = "Кино и сериалы"
+status = "active"
+tier = "installed"
+license = "MIT"
+allow_fork = true
+hypothesis = """
+Поиск фильмов и сериалов в TMDB, карточки с постерами и рейтингами, а также учёт просмотренного
+для исключения повторов в рекомендациях.
+"""
+created = 2026-11-04
+
+[permissions]
+read = []
+write = ["data/modules/cinema"]
+network = ["api.themoviedb.org", "image.tmdb.org"]
+
+[contracts]
+provides = ["cinema.add_watched"]

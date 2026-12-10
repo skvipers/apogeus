@@ -1,0 +1,12 @@
+id = "example"
+name = "Пример"
+status = "experimental"
+tier = "installed"
+license = "MIT"
+hypothesis = "Пользователь сможет проверить загрузку модуля командой /example."
+created = 2026-12-04
+
+[permissions]
+read = []
+write = []
+network = []

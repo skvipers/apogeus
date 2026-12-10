@@ -1,0 +1,26 @@
+id = "system"
+name = "Система"
+status = "active"
+tier = "system"
+license = "MIT"
+allow_fork = false
+hypothesis = """
+Системный мониторинг дисков: команда /disk показывает свободное место на доступных
+разделах с пометкой низкого остатка, а фоновая проверка отслеживает настраиваемый порог
+и передаёт предупреждения в шину инициативы.
+"""
+created = 2026-11-03
+
+[permissions]
+read = ["disks"]
+write = ["data/modules/system"]
+network = []
+
+[contracts]
+provides = ["system.disk_usage", "config:system"]
+emits = ["initiative.signal"]
+
+[config_descriptions]
+ignore_drives = 'Исключённые диски, например ["E:"].'
+low_gb = 'Общий порог предупреждения в ГиБ, от 1 до 5000.'
+notify_low_disk = 'Сообщать инициативе о нехватке свободного места.'

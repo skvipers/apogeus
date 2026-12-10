@@ -1,0 +1,18 @@
+secrets/
+*.env
+data/
+__pycache__/
+.venv/
+.dev/
+.preview/
+.prod/
+/.archive/
+/.d.txt
+
+# Local module sources for personal instances
+/modules/installed/cosyvoice/
+/modules/installed/folders/
+/modules/installed/recs/
+/modules/installed/selfreview/
+/modules/installed/textgrade/
+/modules/installed/value/

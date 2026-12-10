@@ -1,0 +1,15 @@
+{
+  "label": "exploratory",
+  "arms": [
+    "path",
+    "inline"
+  ],
+  "base_commit": "754e1d6766be6abf298c2af18bdf4d046044d362",
+  "archive_sha256": "5305f83e440e24ae19996ca55a37df63bb09a57875aec344b252b2affc8f23f5",
+  "freeze_sha256": "8e932d4b25d9ce6f94167c5a21d81437c7bf82c5dc612a87cae37016bee3dd26",
+  "probe_sha256": "fc2786694c458af3831952ebbbb01cf9c7bacd83d959f0109533c82c591c5526",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "timeout_s": 210,
+  "attempts_per_arm": 1
+}

@@ -1,0 +1,21 @@
+id = "subs"
+name = "Подписки"
+status = "active"
+tier = "system"
+license = "MIT"
+allow_fork = false
+hypothesis = """
+Системный центр подписок на события ядра и модулей: позволяет включать короткие уведомления
+по выбранным типам событий с фильтрацией по ключевому слову, защитой от повторов, тихими
+часами и настраиваемым размером пачки.
+"""
+created = 2026-11-11
+
+[permissions]
+read = []
+write = ["data/modules/subs"]
+network = []
+
+[contracts]
+provides = ["events_wanted", "config:subs", "subs.register_kind"]
+subscribes = ["agent_done", "folder_changed", "ride_window"]

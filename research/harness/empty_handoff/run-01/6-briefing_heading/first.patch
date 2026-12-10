@@ -1,0 +1,23 @@
+diff --git a/modules/system/calendar/module.py b/modules/system/calendar/module.py
+index b9e1dc6..0b18f17 100644
+--- a/modules/system/calendar/module.py
++++ b/modules/system/calendar/module.py
+@@ -37,6 +37,8 @@ MAX_EVENTS = 2000
+ MAX_CALENDARS = 50
+ DAYS_RU = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+ MONTHS_RU = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
++MONTHS_RU_GENITIVE = ["\u044f\u043d\u0432\u0430\u0440\u044f", "\u0444\u0435\u0432\u0440\u0430\u043b\u044f", "\u043c\u0430\u0440\u0442\u0430", "\u0430\u043f\u0440\u0435\u043b\u044f", "\u043c\u0430\u044f", "\u0438\u044e\u043d\u044f", "\u0438\u044e\u043b\u044f",
++                     "\u0430\u0432\u0433\u0443\u0441\u0442\u0430", "\u0441\u0435\u043d\u0442\u044f\u0431\u0440\u044f", "\u043e\u043a\u0442\u044f\u0431\u0440\u044f", "\u043d\u043e\u044f\u0431\u0440\u044f", "\u0434\u0435\u043a\u0430\u0431\u0440\u044f"]
+ 
+ DEFAULT_CALENDARS = {
+     "personal": {
+@@ -742,7 +744,8 @@ def setup(api):
+         issue = state.get("issue", 0) + int(state.get("issue_date") != today.isoformat())
+         if not sections:
+             return None, notes, issue
+-        heading = f"**Утренняя сводка** · {today:%d.%m.%Y} / {issue:03d}"
++        heading = (f"**\u0423\u0442\u0440\u0435\u043d\u043d\u044f\u044f \u0441\u0432\u043e\u0434\u043a\u0430**\n"
++                   f"{today.day} {MONTHS_RU_GENITIVE[today.month - 1]} \u00b7 \u0412\u044b\u043f\u0443\u0441\u043a {issue:03d}")
+         return api.bulletin("\n\n".join([heading, "Доброе утро.", *sections])), notes, issue
+ 
+     @api.command("briefing", "показать утреннюю сводку")

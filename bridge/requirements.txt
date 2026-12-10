@@ -1,0 +1,3 @@
+aiohttp>=3.9,<4
+tomlkit>=0.12,<1
+filelock>=3.12,<4

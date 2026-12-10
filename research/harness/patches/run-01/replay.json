@@ -1,0 +1,332 @@
+[
+  {
+    "case": "rotation",
+    "cid": "astra",
+    "arm": "skill",
+    "attempt": 1,
+    "patch_file": "astra-skill-1.patch",
+    "patch_sha256": "a285e35f7a2a74612034411098d15e52a18238e94126d01128903ee2795842fe",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "rotation",
+    "cid": "astra",
+    "arm": "plain",
+    "attempt": 1,
+    "patch_file": "astra-plain-1.patch",
+    "patch_sha256": "ed2857a302e6de8301da241b1e0e1f3ed9245a494247792043f7979b03aa2622",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "rotation",
+    "cid": "luna",
+    "arm": "plain",
+    "attempt": 1,
+    "patch_file": "luna-plain-1.patch",
+    "patch_sha256": "f5b2cb1e1ae96506e14ee79c2ce9d83f18f4a13eb8391380f5fd7fbc86511fb5",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "rotation",
+    "cid": "neon",
+    "arm": "plain",
+    "attempt": 1,
+    "patch_file": "neon-plain-1.patch",
+    "patch_sha256": "923dde9f97439b5dc61cd76ae1088f63a18d71986ab017be83a059685d527ced",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "rotation",
+    "cid": "neon",
+    "arm": "skill",
+    "attempt": 1,
+    "patch_file": "neon-skill-1.patch",
+    "patch_sha256": "c1e852fb5c12ef2b01cd22859a7cf72c361582bc7b5b46a3d438359e5795e584",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "postcard_theme",
+    "cid": "astra",
+    "arm": "plain",
+    "attempt": 1,
+    "patch_file": "astra-plain-1.patch",
+    "patch_sha256": "48aa79f01a28c6f52a659f37a919b7962c94128dd87e086788529c15bbf13911",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 5,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 2,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "postcard_theme",
+    "cid": "astra",
+    "arm": "skill",
+    "attempt": 1,
+    "patch_file": "astra-skill-1.patch",
+    "patch_sha256": "65e7a09852eaf7fa68f8d3caedc43f8f73b3bd3ea198f0110afba15eac4d774d",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 5,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 2,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "postcard_theme",
+    "cid": "luna",
+    "arm": "plain",
+    "attempt": 1,
+    "patch_file": "luna-plain-1.patch",
+    "patch_sha256": "4361f36c072554cdc68d25bface006ab1783279134bf7fc2f0479bdcb431ad4e",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 5,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 2,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "postcard_theme",
+    "cid": "neon",
+    "arm": "skill",
+    "attempt": 1,
+    "patch_file": "neon-skill-1.patch",
+    "patch_sha256": "85219a71e289c0da32b9e67d514d9adf78d06b368bdcfb9c5bbb17d3c94dea93",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 5,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 2,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "postcard_theme",
+    "cid": "neon",
+    "arm": "plain",
+    "attempt": 1,
+    "patch_file": "neon-plain-1.patch",
+    "patch_sha256": "9de692fa4f453def7e371a1ffe30abdcabcf7e6ed7e0dd8dc00426df74d55f34",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 5,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 2,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "style_directness",
+    "cid": "astra",
+    "arm": "skill",
+    "attempt": 1,
+    "patch_file": "astra-skill-1.patch",
+    "patch_sha256": "f0e594df7377833e0d04f5cacfad614833664b511f4d32c165b59793b5b25f69",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 4,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "style_directness",
+    "cid": "astra",
+    "arm": "plain",
+    "attempt": 1,
+    "patch_file": "astra-plain-1.patch",
+    "patch_sha256": "7fed7c59af5a6bd54967e42d1d63a210ed26bdca1ad3e2242ce3eecd8ea9773d",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 4,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "style_directness",
+    "cid": "luna",
+    "arm": "skill",
+    "attempt": 1,
+    "patch_file": "luna-skill-1.patch",
+    "patch_sha256": "77833afc90365c0ec460b6127d63389adcfba41f9219e152c367170ffb9f82f2",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 4,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "style_directness",
+    "cid": "neon",
+    "arm": "plain",
+    "attempt": 1,
+    "patch_file": "neon-plain-1.patch",
+    "patch_sha256": "f8e3bb225ee6f74f790a537c75c47d47a7c30a6604a041343bbd4721b88d76fb",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 4,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    }
+  },
+  {
+    "case": "style_directness",
+    "cid": "neon",
+    "arm": "skill",
+    "attempt": 1,
+    "patch_file": "neon-skill-1.patch",
+    "patch_sha256": "b15f463027c1aebc4037ae6ae4bf45d9bb4c3cd7f9c9d4fd5fb64a9a4979f1a6",
+    "applied": true,
+    "matches_recorded_gates": true,
+    "replayed": {
+      "contract": {
+        "ok": true,
+        "tests": 4,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    }
+  }
+]

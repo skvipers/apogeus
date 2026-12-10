@@ -1,0 +1,16 @@
+id = "newspaper"
+name = "Газета"
+status = "active"
+tier = "installed"
+license = "MIT"
+allow_fork = true
+hypothesis = """
+Сборка новостей и дайджестов в газетную полосу («Apogeus Times» или своё название) с чёрно-белым
+фильтром фотографий (отключаемым в настройках) и интерактивной карточкой в приложении.
+"""
+created = 2026-11-26
+
+[permissions]
+read = []
+write = ["data/modules/newspaper"]
+network = []

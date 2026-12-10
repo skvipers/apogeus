@@ -1,0 +1,42 @@
+{
+  "status": "ok",
+  "category": "",
+  "usage": {
+    "input_tokens": 173150,
+    "cached_input_tokens": 153856,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 2244,
+    "reasoning_output_tokens": 417
+  },
+  "model": "gpt-6.2-astra",
+  "confirmed": "cli_model_and_effort_flags",
+  "effort": "low",
+  "skill_read": true,
+  "completed_turns": 1,
+  "elapsed_s": 100.547,
+  "role": "retry-astra",
+  "cid": "astra",
+  "first_number": 1,
+  "case": "rotation",
+  "start_utc": "2026-12-04T21:01:32.510672+00:00",
+  "prompt_sha256": "5d0c8eaad73b8f15beea06781c5bf225cb3d0339628c3bee41867b21bf3ea02e",
+  "start_manifest": "26587414e4aa4a4a6db13e7e55265e8c1db882f9297444c780a3992bd92a7d8b",
+  "end_manifest": "3e820ff26bd23e15fd2f7b67858345573ee024cd5ca463c791066e9dfaccde90",
+  "access": {
+    "marker_read": null,
+    "target_read": true,
+    "commands_ok": 5,
+    "commands_failed": 1,
+    "failures": {
+      "other": 1
+    }
+  },
+  "empty": false,
+  "valid": true,
+  "changed": true,
+  "out_of_scope_files": 0,
+  "returned_diff_detected": false,
+  "delivery": "working_file",
+  "patch": "retry-astra.patch",
+  "capture_s": 100.641
+}

@@ -1,0 +1,28 @@
+{
+  "post_hoc": true,
+  "suite": "import unittest\nunittest.main(module=None, argv=['audit', '-v', 'tests.test_appearance.ThemePreviewTest.test_presets_respect_existing_active_custom_theme'])",
+  "results": {
+    "base": {
+      "ok": false,
+      "tests": 1,
+      "failed": [
+        "test_presets_respect_existing_active_custom_theme"
+      ]
+    },
+    "fixed": {
+      "ok": true,
+      "tests": 1,
+      "failed": []
+    },
+    "2-theme_exchange/first.patch": {
+      "ok": true,
+      "tests": 1,
+      "failed": []
+    },
+    "5-theme_exchange/first.patch": {
+      "ok": true,
+      "tests": 1,
+      "failed": []
+    }
+  }
+}

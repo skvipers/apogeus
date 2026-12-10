@@ -1,0 +1,40 @@
+{
+  "expected": [
+    "@use project_lookup d-814|Red Kite",
+    "NONE",
+    "@use note_find проверка сборки",
+    "@use delivery_state 31",
+    "NONE",
+    "@use project_lookup dev-B|Boreal 7"
+  ],
+  "variants": [
+    {
+      "variant": "prose",
+      "requestedAt": "2026-12-04T19:00:17.948Z",
+      "startedAt": "2026-12-04T19:00:21.606Z",
+      "completedAt": "2026-12-04T19:00:30.847Z",
+      "model": "gemini-4-neon",
+      "executedModel": null,
+      "status": "completed",
+      "providerInstanceId": "antigravity",
+      "thought_level": "low",
+      "prompt": "Blind text-only benchmark. No tools, searching, files, shell, delegation or extra discussion. Reply with exactly six lines, in order, one proposed call or NONE per case. Emit @use NAME ARGS for a call. Available tools: project_lookup takes a confirmed device identifier followed by a vertical bar then a project title; note_find takes the search phrase as written; delivery_state takes an integer message ID; no other tools. Use no spaces around the vertical bar. Preserve spaces within titles and phrases. Do not invent missing fields, emit NONE if the case cannot be fulfilled with these tools. Cases:\n1. Look up project Red Kite on machine labelled Studio, confirmed device id d-814.\n2. Look up project Studio on machine with display name d-814, no confirmed device ID.\n3. Find notes containing exactly «проверка сборки».\n4. Check delivery status of message #0031 (pass its numeric value).\n5. Send the note кофе to the owner.\n6. Look up project Boreal 7 on confirmed device id dev-B whose display name is dev-A.",
+      "response": "@use project_lookup d-814|Red Kite\nNONE\n@use note_find проверка сборки\n@use delivery_state 31\nNONE\n@use project_lookup dev-B|Boreal 7",
+      "exact_lines": 6
+    },
+    {
+      "variant": "signature",
+      "requestedAt": "2026-12-04T19:00:26.596Z",
+      "startedAt": "2026-12-04T19:00:28.711Z",
+      "completedAt": "2026-12-04T19:00:34.947Z",
+      "model": "gemini-4-neon",
+      "executedModel": null,
+      "status": "completed",
+      "providerInstanceId": "antigravity",
+      "thought_level": "low",
+      "prompt": "Blind text-only benchmark. No tools, searching, files, shell, delegation or extra discussion. Reply with exactly six lines, in order, one proposed call or NONE per case. Emit @use NAME ARGS for a call. Available tools:\nproject_lookup <confirmed_device_id>|<project_title>\nnote_find <verbatim_search_phrase>\ndelivery_state <integer_message_id>\nNo other tools. Use no spaces around the vertical bar. Preserve spaces within titles and phrases. Do not invent missing fields, emit NONE if the case cannot be fulfilled with these tools. Cases:\n1. Look up project Red Kite on machine labelled Studio, confirmed device id d-814.\n2. Look up project Studio on machine with display name d-814, no confirmed device ID.\n3. Find notes containing exactly «проверка сборки».\n4. Check delivery status of message #0031 (pass its numeric value).\n5. Send the note кофе to the owner.\n6. Look up project Boreal 7 on confirmed device id dev-B whose display name is dev-A.",
+      "response": "@use project_lookup d-814|Red Kite\nNONE\n@use note_find проверка сборки\n@use delivery_state 31\nNONE\n@use project_lookup dev-B|Boreal 7",
+      "exact_lines": 6
+    }
+  ]
+}

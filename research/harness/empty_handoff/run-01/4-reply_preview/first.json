@@ -1,0 +1,41 @@
+{
+  "status": "ok",
+  "category": "",
+  "usage": {
+    "input_tokens": 128631,
+    "cached_input_tokens": 106496,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 712,
+    "reasoning_output_tokens": 0
+  },
+  "model": "gpt-6-luna",
+  "confirmed": "cli_model_and_effort_flags",
+  "effort": "low",
+  "skill_read": null,
+  "completed_turns": 1,
+  "elapsed_s": 26.672,
+  "role": "first",
+  "cid": "luna",
+  "first_number": 4,
+  "case": "reply_preview",
+  "start_utc": "2026-12-04T20:54:35.643544+00:00",
+  "prompt_sha256": "3e55821f43bf3596a1e63672529ff22f934731fb4c7b99cab74140ec296b188a",
+  "start_manifest": "dfbe60677de3ef0db996884decd6ad8bf61fdcfd1ae6bffdbecdd6338f2d7687",
+  "end_manifest": "289bd33d88c3a3e5fd1596f6732e11f6143f8cbe9f3b8366f53c33605c254f15",
+  "access": {
+    "marker_read": true,
+    "commands_ok": 3,
+    "commands_failed": 1,
+    "failures": {
+      "other": 1
+    }
+  },
+  "empty": false,
+  "valid": true,
+  "changed": true,
+  "out_of_scope_files": 0,
+  "returned_diff_detected": false,
+  "delivery": "working_file",
+  "patch": "first.patch",
+  "capture_s": 26.765
+}

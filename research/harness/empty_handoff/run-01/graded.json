@@ -1,0 +1,293 @@
+[
+  {
+    "status": "ok",
+    "category": "",
+    "usage": {
+      "input_tokens": 143247,
+      "cached_input_tokens": 128896,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 690,
+      "reasoning_output_tokens": 0
+    },
+    "model": "gpt-6-luna",
+    "confirmed": "cli_model_and_effort_flags",
+    "effort": "low",
+    "skill_read": null,
+    "completed_turns": 1,
+    "elapsed_s": 28.546,
+    "role": "first",
+    "cid": "luna",
+    "first_number": 1,
+    "case": "reply_preview",
+    "start_utc": "2026-12-04T20:53:48.859657+00:00",
+    "prompt_sha256": "d7350ca732aac266061f9a0743843b565c3f8e9525e9b23e96bd3b94df193da9",
+    "start_manifest": "e61b32f3ac18f4f3bd25ee7526614d74f6e138b3508f3298b187916efc5277df",
+    "end_manifest": "f16fccfaec760ed6c5e256711e2ee40b326578b22898ae239d93173cd33e4330",
+    "access": {
+      "marker_read": true,
+      "commands_ok": 4,
+      "commands_failed": 1,
+      "failures": {
+        "other": 1
+      }
+    },
+    "empty": false,
+    "valid": true,
+    "changed": true,
+    "out_of_scope_files": 0,
+    "returned_diff_detected": false,
+    "delivery": "working_file",
+    "patch": "first.patch",
+    "capture_s": 28.656,
+    "checks": {
+      "ok": true,
+      "tests": 4,
+      "failed": []
+    },
+    "passed": true,
+    "grade_s": 0.484
+  },
+  {
+    "status": "ok",
+    "category": "",
+    "usage": {
+      "input_tokens": 214290,
+      "cached_input_tokens": 188032,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1541,
+      "reasoning_output_tokens": 0
+    },
+    "model": "gpt-6-luna",
+    "confirmed": "cli_model_and_effort_flags",
+    "effort": "low",
+    "skill_read": null,
+    "completed_turns": 1,
+    "elapsed_s": 45.312,
+    "role": "first",
+    "cid": "luna",
+    "first_number": 2,
+    "case": "theme_exchange",
+    "start_utc": "2026-12-04T20:53:48.869174+00:00",
+    "prompt_sha256": "bbf3f4106bef7490107610ef8bd9da5de978bc67bde5c2a3b7ffe5001e650f61",
+    "start_manifest": "a35923da94c50364cc2c0c01baffdd96d5cfc7d875c2cd7f51c6faa872180ebb",
+    "end_manifest": "3092b40ed3a18db2a0c2fe4dc5cbfdc51c824f0f807c00000cc5ddd4c0aa7ce4",
+    "access": {
+      "marker_read": true,
+      "commands_ok": 5,
+      "commands_failed": 1,
+      "failures": {
+        "other": 1
+      }
+    },
+    "empty": false,
+    "valid": true,
+    "changed": true,
+    "out_of_scope_files": 0,
+    "returned_diff_detected": false,
+    "delivery": "working_file",
+    "patch": "first.patch",
+    "capture_s": 45.39,
+    "checks": {
+      "ok": false,
+      "tests": 4,
+      "failed": [
+        "test_roundtrip_collision_and_active",
+        "test_builtin_export"
+      ]
+    },
+    "passed": false,
+    "grade_s": 0.5
+  },
+  {
+    "status": "ok",
+    "category": "",
+    "usage": {
+      "input_tokens": 154260,
+      "cached_input_tokens": 132096,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 885,
+      "reasoning_output_tokens": 0
+    },
+    "model": "gpt-6-luna",
+    "confirmed": "cli_model_and_effort_flags",
+    "effort": "low",
+    "skill_read": null,
+    "completed_turns": 1,
+    "elapsed_s": 29.797,
+    "role": "first",
+    "cid": "luna",
+    "first_number": 3,
+    "case": "briefing_heading",
+    "start_utc": "2026-12-04T20:54:18.918678+00:00",
+    "prompt_sha256": "022c510da849f76de8681774b5e578d80bbab8c24a64bf0757d87c1ffca31d18",
+    "start_manifest": "67cf3a1c7c95456756653daee708289e83dbd367429ea1226861b3b5ed6ebe4a",
+    "end_manifest": "f02be442f168fde64dbc503d21db7feac9e7059b7b8e382f5597bddd66539b25",
+    "access": {
+      "marker_read": true,
+      "commands_ok": 3,
+      "commands_failed": 1,
+      "failures": {
+        "other": 1
+      }
+    },
+    "empty": false,
+    "valid": true,
+    "changed": true,
+    "out_of_scope_files": 0,
+    "returned_diff_detected": false,
+    "delivery": "working_file",
+    "patch": "first.patch",
+    "capture_s": 29.891,
+    "checks": {
+      "ok": true,
+      "tests": 3,
+      "failed": []
+    },
+    "passed": true,
+    "grade_s": 5.313
+  },
+  {
+    "status": "ok",
+    "category": "",
+    "usage": {
+      "input_tokens": 128631,
+      "cached_input_tokens": 106496,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 712,
+      "reasoning_output_tokens": 0
+    },
+    "model": "gpt-6-luna",
+    "confirmed": "cli_model_and_effort_flags",
+    "effort": "low",
+    "skill_read": null,
+    "completed_turns": 1,
+    "elapsed_s": 26.672,
+    "role": "first",
+    "cid": "luna",
+    "first_number": 4,
+    "case": "reply_preview",
+    "start_utc": "2026-12-04T20:54:35.643544+00:00",
+    "prompt_sha256": "3e55821f43bf3596a1e63672529ff22f934731fb4c7b99cab74140ec296b188a",
+    "start_manifest": "dfbe60677de3ef0db996884decd6ad8bf61fdcfd1ae6bffdbecdd6338f2d7687",
+    "end_manifest": "289bd33d88c3a3e5fd1596f6732e11f6143f8cbe9f3b8366f53c33605c254f15",
+    "access": {
+      "marker_read": true,
+      "commands_ok": 3,
+      "commands_failed": 1,
+      "failures": {
+        "other": 1
+      }
+    },
+    "empty": false,
+    "valid": true,
+    "changed": true,
+    "out_of_scope_files": 0,
+    "returned_diff_detected": false,
+    "delivery": "working_file",
+    "patch": "first.patch",
+    "capture_s": 26.765,
+    "checks": {
+      "ok": true,
+      "tests": 4,
+      "failed": []
+    },
+    "passed": true,
+    "grade_s": 0.453
+  },
+  {
+    "status": "ok",
+    "category": "",
+    "usage": {
+      "input_tokens": 218905,
+      "cached_input_tokens": 178560,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1423,
+      "reasoning_output_tokens": 0
+    },
+    "model": "gpt-6-luna",
+    "confirmed": "cli_model_and_effort_flags",
+    "effort": "low",
+    "skill_read": null,
+    "completed_turns": 1,
+    "elapsed_s": 43.594,
+    "role": "first",
+    "cid": "luna",
+    "first_number": 5,
+    "case": "theme_exchange",
+    "start_utc": "2026-12-04T20:54:50.216310+00:00",
+    "prompt_sha256": "9f79c793480b29227368087d294ea51702936ae08a30ec7842b4b32574b4ec52",
+    "start_manifest": "398a1155e96ed078ce5ebbeaf4d4cc554c0449a5a6d2ae4dc52c2dbac4380c7b",
+    "end_manifest": "1b90b3579c876a3d788aa8166666ba23501ae6cfcf350ca0c7fc4d0fec824a20",
+    "access": {
+      "marker_read": true,
+      "commands_ok": 5,
+      "commands_failed": 1,
+      "failures": {
+        "other": 1
+      }
+    },
+    "empty": false,
+    "valid": true,
+    "changed": true,
+    "out_of_scope_files": 0,
+    "returned_diff_detected": false,
+    "delivery": "working_file",
+    "patch": "first.patch",
+    "capture_s": 43.672,
+    "checks": {
+      "ok": true,
+      "tests": 4,
+      "failed": []
+    },
+    "passed": true,
+    "grade_s": 0.39
+  },
+  {
+    "status": "ok",
+    "category": "",
+    "usage": {
+      "input_tokens": 492679,
+      "cached_input_tokens": 460800,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 4599,
+      "reasoning_output_tokens": 0
+    },
+    "model": "gpt-6-luna",
+    "confirmed": "cli_model_and_effort_flags",
+    "effort": "low",
+    "skill_read": null,
+    "completed_turns": 1,
+    "elapsed_s": 108.64,
+    "role": "first",
+    "cid": "luna",
+    "first_number": 6,
+    "case": "briefing_heading",
+    "start_utc": "2026-12-04T20:55:03.822425+00:00",
+    "prompt_sha256": "36ccf66f6a7694ccfe45414572cc7a74374019f5aad3238c3632e6236b1ffd26",
+    "start_manifest": "5ab9171f2116fe1d5f0be0822a2765ec5b41d76bb4fbe8c639affa91f199c02e",
+    "end_manifest": "e1841e20f3092b6cd2b5d15aa354b95d680a3792cd757657f8707974490a97c2",
+    "access": {
+      "marker_read": true,
+      "commands_ok": 7,
+      "commands_failed": 6,
+      "failures": {
+        "other": 6
+      }
+    },
+    "empty": false,
+    "valid": true,
+    "changed": true,
+    "out_of_scope_files": 0,
+    "returned_diff_detected": false,
+    "delivery": "working_file",
+    "patch": "first.patch",
+    "capture_s": 108.765,
+    "checks": {
+      "ok": true,
+      "tests": 3,
+      "failed": []
+    },
+    "passed": true,
+    "grade_s": 5.297
+  }
+]

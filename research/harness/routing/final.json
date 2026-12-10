@@ -1,0 +1,783 @@
+{
+  "sha256": {
+    "apogeus/assistant.py": "082631ad7a9f3e568d526bab62fc7dc94535dbfa2a304ce91e1b48cd496634f2",
+    "apogeus/app.py": "045b8386c7e6ec646022539685fd07f57a3a60c3692db9901af386dd99f6fe5d",
+    "research/harness/routing/benchmark.py": "7aab51fadff65dcf10f83c7e340266f94e84bf20f8416297a7fd63e3f7d57b73"
+  },
+  "catalog": {
+    "tools": 25,
+    "star_lists_all": true,
+    "full_chars": 4800,
+    "full_utf8_bytes": 7919,
+    "case_count": 20,
+    "median_compact_chars": 2788.0,
+    "median_compact_utf8_bytes": 4762.5,
+    "direct_hits": 20,
+    "search_hits": 20,
+    "combined_hits": 20,
+    "cases": [
+      {
+        "query": "Что у меня в календаре на ближайшие три дня?",
+        "expected": "calendar_list",
+        "direct": [
+          "calendar_list",
+          "failures",
+          "history_at",
+          "reminders"
+        ],
+        "direct_hit": true,
+        "search_query": "события календаря",
+        "search_results": [
+          "calendar_list",
+          "nanobrain_status"
+        ],
+        "search_hit": true,
+        "chars": 2748,
+        "utf8_bytes": 4690
+      },
+      {
+        "query": "Найди заметку, где я записал число для сборки.",
+        "expected": "note_find",
+        "direct": [
+          "copy",
+          "pm_resume",
+          "reminders",
+          "sent_read",
+          "note_find",
+          "note_read"
+        ],
+        "direct_hit": true,
+        "search_query": "поиск заметок",
+        "search_results": [
+          "note_find",
+          "history_find",
+          "music_search",
+          "note_read"
+        ],
+        "search_hit": true,
+        "chars": 3111,
+        "utf8_bytes": 5298
+      },
+      {
+        "query": "Покажи целиком заметку номер 17.",
+        "expected": "note_read",
+        "direct": [
+          "note_read",
+          "note_find"
+        ],
+        "direct_hit": true,
+        "search_query": "прочитать заметку по номеру",
+        "search_results": [
+          "note_read",
+          "read",
+          "sent_read",
+          "note_find"
+        ],
+        "search_hit": true,
+        "chars": 2497,
+        "utf8_bytes": 4290
+      },
+      {
+        "query": "Какие напоминания уже сработали сегодня?",
+        "expected": "reminders",
+        "direct": [
+          "reminders"
+        ],
+        "direct_hit": true,
+        "search_query": "журнал напоминаний",
+        "search_results": [
+          "reminders",
+          "logs"
+        ],
+        "search_hit": true,
+        "chars": 2478,
+        "utf8_bytes": 4273
+      },
+      {
+        "query": "Какой файл PDF я вчера отправил тебе?",
+        "expected": "sent_files",
+        "direct": [
+          "sent_read",
+          "copy",
+          "read",
+          "sent_files"
+        ],
+        "direct_hit": true,
+        "search_query": "список отправленных файлов",
+        "search_results": [
+          "sent_files",
+          "ls"
+        ],
+        "search_hit": true,
+        "chars": 2876,
+        "utf8_bytes": 4902
+      },
+      {
+        "query": "Открой содержание присланного PDF с планом.",
+        "expected": "sent_read",
+        "direct": [
+          "sent_read",
+          "sent_files"
+        ],
+        "direct_hit": true,
+        "search_query": "прочитать присланный PDF",
+        "search_results": [
+          "sent_read",
+          "note_read",
+          "read",
+          "sent_files"
+        ],
+        "search_hit": true,
+        "chars": 2673,
+        "utf8_bytes": 4588
+      },
+      {
+        "query": "Когда в нашей переписке всплывало слово «компас»?",
+        "expected": "history_find",
+        "direct": [
+          "reminders",
+          "history_find"
+        ],
+        "direct_hit": true,
+        "search_query": "найти в истории разговора",
+        "search_results": [
+          "history_find",
+          "find",
+          "pm_lookup",
+          "skill_search",
+          "history_at"
+        ],
+        "search_hit": true,
+        "chars": 2581,
+        "utf8_bytes": 4432
+      },
+      {
+        "query": "О чём мы говорили 7 ноября около 16:42?",
+        "expected": "history_at",
+        "direct": [
+          "history_at"
+        ],
+        "direct_hit": true,
+        "search_query": "разговор в конкретный день и время",
+        "search_results": [
+          "history_at",
+          "history_find"
+        ],
+        "search_hit": true,
+        "chars": 2432,
+        "utf8_bytes": 4174
+      },
+      {
+        "query": "Есть ошибки в последних записях рабочего журнала?",
+        "expected": "logs",
+        "direct": [
+          "logs",
+          "reminders",
+          "architect_report",
+          "nanobrain_status",
+          "pm_thread"
+        ],
+        "direct_hit": true,
+        "search_query": "журнал errors",
+        "search_results": [
+          "logs",
+          "reminders"
+        ],
+        "search_hit": true,
+        "chars": 2920,
+        "utf8_bytes": 4911
+      },
+      {
+        "query": "На каком этапе доработка №731?",
+        "expected": "backlog",
+        "direct": [
+          "backlog",
+          "failures"
+        ],
+        "direct_hit": true,
+        "search_query": "статус доработки",
+        "search_results": [
+          "backlog",
+          "architect_report",
+          "failures"
+        ],
+        "search_hit": true,
+        "chars": 2533,
+        "utf8_bytes": 4348
+      },
+      {
+        "query": "Из-за чего в последний месяц срывались доработки?",
+        "expected": "failures",
+        "direct": [
+          "backlog",
+          "failures",
+          "architect_report",
+          "nanobrain_status",
+          "pm_thread"
+        ],
+        "direct_hit": true,
+        "search_query": "типы сбоев разработчиков",
+        "search_results": [
+          "failures"
+        ],
+        "search_hit": true,
+        "chars": 2852,
+        "utf8_bytes": 4837
+      },
+      {
+        "query": "Какие модели доступны на этой машине?",
+        "expected": "models",
+        "direct": [
+          "models",
+          "pm_lookup",
+          "pm_thread",
+          "music_search",
+          "pm_projects"
+        ],
+        "direct_hit": true,
+        "search_query": "каталог моделей",
+        "search_results": [
+          "skill_search",
+          "models",
+          "music_search",
+          "pm_thread"
+        ],
+        "search_hit": true,
+        "chars": 2923,
+        "utf8_bytes": 5005
+      },
+      {
+        "query": "Прочитай последний отчёт архитектора.",
+        "expected": "architect_report",
+        "direct": [
+          "architect_report",
+          "history_find",
+          "nanobrain_status",
+          "note_read",
+          "pm_thread",
+          "read"
+        ],
+        "direct_hit": true,
+        "search_query": "отчёт архитектора",
+        "search_results": [
+          "architect_report",
+          "history_find"
+        ],
+        "search_hit": true,
+        "chars": 2887,
+        "utf8_bytes": 4876
+      },
+      {
+        "query": "Найди трек по названию альбома.",
+        "expected": "music_search",
+        "direct": [
+          "music_search"
+        ],
+        "direct_hit": true,
+        "search_query": "поиск музыки по альбому",
+        "search_results": [
+          "music_search",
+          "history_find",
+          "note_find"
+        ],
+        "search_hit": true,
+        "chars": 2447,
+        "utf8_bytes": 4224
+      },
+      {
+        "query": "Что у Nano Brain сейчас в очереди?",
+        "expected": "nanobrain_status",
+        "direct": [
+          "nanobrain_status",
+          "reminders",
+          "failures",
+          "history_at"
+        ],
+        "direct_hit": true,
+        "search_query": "состояние Nano Brain",
+        "search_results": [
+          "nanobrain_status"
+        ],
+        "search_hit": true,
+        "chars": 2774,
+        "utf8_bytes": 4727
+      },
+      {
+        "query": "На моём ноутбуке в какой папке лежит проект Север?",
+        "expected": "pm_lookup",
+        "direct": [
+          "pm_lookup",
+          "pm_resume",
+          "pm_projects",
+          "pm_thread"
+        ],
+        "direct_hit": true,
+        "search_query": "папка проекта и машина",
+        "search_results": [
+          "pm_thread",
+          "pm_lookup",
+          "pm_projects",
+          "models",
+          "pm_resume"
+        ],
+        "search_hit": true,
+        "chars": 2802,
+        "utf8_bytes": 4800
+      },
+      {
+        "query": "На каких машинах сейчас заняты рабочие папки?",
+        "expected": "pm_projects",
+        "direct": [
+          "ls",
+          "reminders",
+          "pm_projects",
+          "models",
+          "pm_lookup",
+          "pm_thread"
+        ],
+        "direct_hit": true,
+        "search_query": "сводка проектов машин и чатов",
+        "search_results": [
+          "pm_projects",
+          "pm_lookup",
+          "pm_thread",
+          "models",
+          "pm_resume"
+        ],
+        "search_hit": true,
+        "chars": 3020,
+        "utf8_bytes": 5150
+      },
+      {
+        "query": "Что осталось сделать по проекту Север после прошлой сессии?",
+        "expected": "pm_resume",
+        "direct": [
+          "failures",
+          "history_at",
+          "pm_resume",
+          "reminders",
+          "pm_thread",
+          "architect_report"
+        ],
+        "direct_hit": true,
+        "search_query": "следующий шаг по проекту",
+        "search_results": [
+          "pm_resume",
+          "pm_lookup",
+          "pm_projects",
+          "pm_thread"
+        ],
+        "search_hit": true,
+        "chars": 3013,
+        "utf8_bytes": 5113
+      },
+      {
+        "query": "Кто держит блокировку в чате thr_k92?",
+        "expected": "pm_thread",
+        "direct": [
+          "pm_thread"
+        ],
+        "direct_hit": true,
+        "search_query": "подробности чата проекта",
+        "search_results": [
+          "pm_thread",
+          "pm_lookup",
+          "pm_projects",
+          "pm_resume"
+        ],
+        "search_hit": true,
+        "chars": 2453,
+        "utf8_bytes": 4219
+      },
+      {
+        "query": "Покажи текст README.md из work:Demo.",
+        "expected": "read",
+        "direct": [
+          "read",
+          "architect_report",
+          "copy",
+          "find",
+          "ls",
+          "note_read"
+        ],
+        "direct_hit": true,
+        "search_query": "прочитать текстовый файл",
+        "search_results": [
+          "read",
+          "sent_read",
+          "note_read",
+          "copy",
+          "architect_report",
+          "note_find"
+        ],
+        "search_hit": true,
+        "chars": 2839,
+        "utf8_bytes": 4798
+      }
+    ]
+  },
+  "routing": {
+    "small_only": {
+      "exact": 4,
+      "small_calls": 23,
+      "senior_calls": 0,
+      "tool_reads": 18
+    },
+    "senior_only": {
+      "exact": 8,
+      "small_calls": 0,
+      "senior_calls": 19,
+      "tool_reads": 12
+    },
+    "gated": {
+      "exact": 7,
+      "small_calls": 17,
+      "senior_calls": 4,
+      "tool_reads": 15
+    }
+  },
+  "traces": [
+    {
+      "case": "direct",
+      "policy": "small_only",
+      "calls": [
+        "small"
+      ],
+      "reads": [],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "one_read",
+      "policy": "small_only",
+      "calls": [
+        "small",
+        "small"
+      ],
+      "reads": [
+        "fact"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "identical_repeat",
+      "policy": "small_only",
+      "calls": [
+        "small",
+        "small",
+        "small",
+        "small"
+      ],
+      "reads": [
+        "fact",
+        "fact",
+        "fact"
+      ],
+      "answer": "unknown",
+      "passed": false
+    },
+    {
+      "case": "changed_output",
+      "policy": "small_only",
+      "calls": [
+        "small",
+        "small",
+        "small",
+        "small"
+      ],
+      "reads": [
+        "fact",
+        "fact",
+        "fact"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "changed_argument",
+      "policy": "small_only",
+      "calls": [
+        "small",
+        "small",
+        "small"
+      ],
+      "reads": [
+        "fact",
+        "detail"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "reordered_batch",
+      "policy": "small_only",
+      "calls": [
+        "small",
+        "small",
+        "small",
+        "small"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "b",
+        "a",
+        "a",
+        "b"
+      ],
+      "answer": "unknown",
+      "passed": false
+    },
+    {
+      "case": "senior_needs_followup",
+      "policy": "small_only",
+      "calls": [
+        "small",
+        "small",
+        "small",
+        "small"
+      ],
+      "reads": [
+        "fact",
+        "fact",
+        "fact"
+      ],
+      "answer": "unknown",
+      "passed": false
+    },
+    {
+      "case": "confident_wrong",
+      "policy": "small_only",
+      "calls": [
+        "small"
+      ],
+      "reads": [],
+      "answer": "unknown",
+      "passed": false
+    },
+    {
+      "case": "direct",
+      "policy": "senior_only",
+      "calls": [
+        "senior"
+      ],
+      "reads": [],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "one_read",
+      "policy": "senior_only",
+      "calls": [
+        "senior",
+        "senior"
+      ],
+      "reads": [
+        "fact"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "identical_repeat",
+      "policy": "senior_only",
+      "calls": [
+        "senior",
+        "senior"
+      ],
+      "reads": [
+        "fact"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "changed_output",
+      "policy": "senior_only",
+      "calls": [
+        "senior",
+        "senior",
+        "senior",
+        "senior"
+      ],
+      "reads": [
+        "fact",
+        "fact",
+        "fact"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "changed_argument",
+      "policy": "senior_only",
+      "calls": [
+        "senior",
+        "senior",
+        "senior"
+      ],
+      "reads": [
+        "fact",
+        "detail"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "reordered_batch",
+      "policy": "senior_only",
+      "calls": [
+        "senior",
+        "senior"
+      ],
+      "reads": [
+        "a",
+        "b"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "senior_needs_followup",
+      "policy": "senior_only",
+      "calls": [
+        "senior",
+        "senior",
+        "senior",
+        "senior"
+      ],
+      "reads": [
+        "fact",
+        "detail",
+        "detail"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "confident_wrong",
+      "policy": "senior_only",
+      "calls": [
+        "senior"
+      ],
+      "reads": [],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "direct",
+      "policy": "gated",
+      "calls": [
+        "small"
+      ],
+      "reads": [],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "one_read",
+      "policy": "gated",
+      "calls": [
+        "small",
+        "small"
+      ],
+      "reads": [
+        "fact"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "identical_repeat",
+      "policy": "gated",
+      "calls": [
+        "small",
+        "small",
+        "senior"
+      ],
+      "reads": [
+        "fact",
+        "fact"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "changed_output",
+      "policy": "gated",
+      "calls": [
+        "small",
+        "small",
+        "small",
+        "small"
+      ],
+      "reads": [
+        "fact",
+        "fact",
+        "fact"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "changed_argument",
+      "policy": "gated",
+      "calls": [
+        "small",
+        "small",
+        "small"
+      ],
+      "reads": [
+        "fact",
+        "detail"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "reordered_batch",
+      "policy": "gated",
+      "calls": [
+        "small",
+        "small",
+        "senior"
+      ],
+      "reads": [
+        "a",
+        "b",
+        "b",
+        "a"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "senior_needs_followup",
+      "policy": "gated",
+      "calls": [
+        "small",
+        "small",
+        "senior",
+        "senior"
+      ],
+      "reads": [
+        "fact",
+        "fact",
+        "detail"
+      ],
+      "answer": "7",
+      "passed": true
+    },
+    {
+      "case": "confident_wrong",
+      "policy": "gated",
+      "calls": [
+        "small"
+      ],
+      "reads": [],
+      "answer": "unknown",
+      "passed": false
+    }
+  ]
+}

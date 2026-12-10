@@ -1,0 +1,9 @@
+# Style knobs (ARCHITECTURE §7). Default values; the owner changes them via /style in chat —
+# changes are stored in data/state/style.json and overlaid on top of this file.
+
+address = "ты"          # ты | вы
+humor = 2               # 0 без шуток · 1 отвечает на шутку · 2 шутит сам, уместно · 3 подкалывает
+verbosity = 1           # 0 предельно коротко · 1 коротко, развёрнуто по запросу · 2 подробно
+initiative_per_day = 3  # сколько сообщений в день по своей инициативе
+quiet_hours = "01:00-10:00"
+directness = 1          # 0 мягко · 1 прямо и тактично · 2 предельно прямо

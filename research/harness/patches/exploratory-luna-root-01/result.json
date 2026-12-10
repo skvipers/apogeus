@@ -1,0 +1,59 @@
+{
+  "status": "ok",
+  "category": "",
+  "usage": {
+    "input_tokens": 43439,
+    "cached_input_tokens": 36992,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 399,
+    "reasoning_output_tokens": 0
+  },
+  "model": "gpt-6-luna",
+  "confirmed": "cli_model_and_effort_flags",
+  "effort": "low",
+  "skill_read": null,
+  "completed_turns": 1,
+  "elapsed_s": 14.969,
+  "case": "postcard_theme",
+  "cid": "luna",
+  "arm": "path_with_working_directory",
+  "attempt": 1,
+  "passed": false,
+  "runner_ok": true,
+  "gate": {},
+  "changed": false,
+  "out_of_scope_files": 0,
+  "delivery": null,
+  "grade_s": 0.0,
+  "wall_s": 15.063,
+  "label": "exploratory",
+  "skill_file_sha256": "b25f0d81637a834e98f4e9bf48c5d54fba0721874bea6938b1a65529200d9bcc",
+  "prompt_sha256": "e7dc697fd9781ad7618c3b05240eb4135b3ef8a672f33325d623f7e143daef74",
+  "patch_sha256": null,
+  "diagnostic": {
+    "calls": 1,
+    "commands": 2,
+    "command_exit_codes": [
+      1,
+      1
+    ],
+    "skill_read_command_attempts": 2,
+    "skill_read_exit_codes": [
+      1,
+      1
+    ],
+    "write_command_attempts": 0,
+    "write_exit_codes": [],
+    "file_change_events": {},
+    "tool_failure_categories": {
+      "file_missing": 1,
+      "filesystem_denied": 1
+    },
+    "final_issue": "filesystem_denied",
+    "final_chars": 209,
+    "outcome": "filesystem_denied"
+  },
+  "effective_prompt_sha256": "c769918ddbfb06cc386515072b1163c9fe5476ec29954e5f71bb48e795677c29",
+  "appended_hint": "The absolute root of the supplied Windows working copy is {root}. Use this exact directory as the working directory for project reads and edits. The requested source file and the skill path are relative to that root.",
+  "probe_sha256": "4a51a5219f0bf6e5cd7167c7ceae64b558b3da48a6c3e6a48e068b41e56e5d62"
+}

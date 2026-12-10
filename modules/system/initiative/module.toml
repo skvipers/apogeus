@@ -1,0 +1,24 @@
+id = "initiative"
+name = "Инициатива"
+status = "active"
+tier = "system"
+license = "MIT"
+allow_fork = false
+hypothesis = """
+Единый центр проактивных сообщений: собирает сигналы от подключённых модулей и ядра,
+оценивает их суммарный вес с учётом времени суток и паузы в общении, соблюдает жёсткие
+предохранители (тихие часы, явная пауза, минимальный интервал) и решает, когда ассистенту
+стоит написать первым.
+"""
+created = 2026-11-04
+
+[permissions]
+core = ["history", "proposals", "followups", "usage"]
+read = ["state/proposals.json", "state/followups.json"]
+write = ["data/modules/initiative"]
+network = []
+
+[contracts]
+provides = ["progress:initiative", "config:initiative"]
+consumes = ["budget", "ride_snapshot", "nanobrain.seeds_for_reflect", "system.disk_usage"]
+subscribes = ["initiative.signal"]

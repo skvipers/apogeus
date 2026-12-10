@@ -1,0 +1,90 @@
+{
+  "cohorts": {
+    "first": {
+      "calls": 6,
+      "model_s": 282.561,
+      "capture_s": 283.139,
+      "grade_s": 12.437,
+      "input_tokens": 1352012,
+      "cached_input_tokens": 1194880,
+      "output_tokens": 9850,
+      "usage_complete_calls": 6,
+      "accepted": 5,
+      "empties": 0,
+      "marker_read": 6
+    },
+    "retry-luna": {
+      "calls": 0,
+      "model_s": 0,
+      "capture_s": 0,
+      "grade_s": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "usage_complete_calls": 0,
+      "accepted": 0,
+      "empties": 0,
+      "marker_read": 0
+    },
+    "retry-astra": {
+      "calls": 0,
+      "model_s": 0,
+      "capture_s": 0,
+      "grade_s": 0,
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "usage_complete_calls": 0,
+      "accepted": 0,
+      "empties": 0,
+      "marker_read": 0
+    }
+  },
+  "paired": [],
+  "policies_all_six": {
+    "luna": {
+      "calls": 6,
+      "model_s": 282.561,
+      "capture_s": 283.139,
+      "grade_s": 12.437,
+      "input_tokens": 1352012,
+      "cached_input_tokens": 1194880,
+      "output_tokens": 9850,
+      "usage_complete_calls": 6,
+      "tasks": 6,
+      "accepted": 5
+    },
+    "astra": {
+      "calls": 6,
+      "model_s": 282.561,
+      "capture_s": 283.139,
+      "grade_s": 12.437,
+      "input_tokens": 1352012,
+      "cached_input_tokens": 1194880,
+      "output_tokens": 9850,
+      "usage_complete_calls": 6,
+      "tasks": 6,
+      "accepted": 5
+    }
+  },
+  "first_cost_in_eligible_pairs": {
+    "calls": 0,
+    "model_s": 0,
+    "capture_s": 0,
+    "grade_s": 0,
+    "input_tokens": 0,
+    "cached_input_tokens": 0,
+    "output_tokens": 0,
+    "usage_complete_calls": 0
+  },
+  "observed_unique_calls": {
+    "calls": 6,
+    "model_s": 282.561,
+    "capture_s": 283.139,
+    "grade_s": 12.437,
+    "input_tokens": 1352012,
+    "cached_input_tokens": 1194880,
+    "output_tokens": 9850,
+    "usage_complete_calls": 6
+  }
+}

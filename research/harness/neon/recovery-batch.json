@@ -1,0 +1,92 @@
+[
+  {
+    "requested": {
+      "thought_level": "low"
+    },
+    "evidence": [
+      {
+        "method": "session/new",
+        "config_id": null,
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "model",
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "thought_level",
+        "model": "gemini-4-neon",
+        "thought_level": "low"
+      }
+    ],
+    "agent": {
+      "name": "Antigravity ACP Server",
+      "version": "1.5.14"
+    },
+    "notification_counts": {
+      "config_option_update/": 1,
+      "available_commands_update/": 3,
+      "usage_update/": 2,
+      "session_info_update/": 1,
+      "agent_thought_chunk/text": 1,
+      "agent_message_chunk/text": 3
+    },
+    "stop_reason": "end_turn",
+    "usage": {
+      "inputTokens": 9218,
+      "outputTokens": 698,
+      "cachedReadTokens": 0,
+      "cachedWriteTokens": 0,
+      "thoughtTokens": 649,
+      "totalTokens": 9916
+    },
+    "output": "@use project_lookup d-814|Red Kite\nNONE\n@use note_find проверка сборки\n@use delivery_state 31\nNONE\n@use project_lookup dev-B|Boreal 7",
+    "elapsed_s": 9.25,
+    "arm": "prose",
+    "exact_lines": 6,
+    "exact_batch": true
+  },
+  {
+    "requested": {
+      "thought_level": "low"
+    },
+    "evidence": [],
+    "agent": {
+      "name": "Antigravity ACP Server",
+      "version": "1.5.14"
+    },
+    "error": "ACP error",
+    "elapsed_s": 0.422,
+    "arm": "signature"
+  },
+  {
+    "requested": {
+      "thought_level": "low"
+    },
+    "evidence": [],
+    "agent": {
+      "name": "Antigravity ACP Server",
+      "version": "1.5.14"
+    },
+    "error": "ACP error",
+    "elapsed_s": 0.516,
+    "arm": "signature"
+  },
+  {
+    "requested": {
+      "thought_level": "low"
+    },
+    "evidence": [],
+    "agent": {
+      "name": "Antigravity ACP Server",
+      "version": "1.5.14"
+    },
+    "error": "ACP error",
+    "elapsed_s": 0.437,
+    "arm": "prose"
+  }
+]

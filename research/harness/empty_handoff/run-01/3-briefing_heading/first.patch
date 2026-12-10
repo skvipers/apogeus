@@ -1,0 +1,24 @@
+diff --git a/modules/system/calendar/module.py b/modules/system/calendar/module.py
+index b9e1dc6..d12c892 100644
+--- a/modules/system/calendar/module.py
++++ b/modules/system/calendar/module.py
+@@ -37,6 +37,10 @@ MAX_EVENTS = 2000
+ MAX_CALENDARS = 50
+ DAYS_RU = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+ MONTHS_RU = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
++MONTHS_RU_GENITIVE = [
++    "января", "февраля", "марта", "апреля", "мая", "июня",
++    "июля", "августа", "сентября", "октября", "ноября", "декабря",
++]
+ 
+ DEFAULT_CALENDARS = {
+     "personal": {
+@@ -742,7 +746,7 @@ def setup(api):
+         issue = state.get("issue", 0) + int(state.get("issue_date") != today.isoformat())
+         if not sections:
+             return None, notes, issue
+-        heading = f"**Утренняя сводка** · {today:%d.%m.%Y} / {issue:03d}"
++        heading = f"**Утренняя сводка**\n{today.day} {MONTHS_RU_GENITIVE[today.month - 1]} · Выпуск {issue:03d}"
+         return api.bulletin("\n\n".join([heading, "Доброе утро.", *sections])), notes, issue
+ 
+     @api.command("briefing", "показать утреннюю сводку")

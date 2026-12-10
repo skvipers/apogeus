@@ -1,0 +1,21 @@
+id = "memaudit"
+name = "Аудит памяти"
+status = "active"
+tier = "system"
+license = "MIT"
+allow_fork = false
+hypothesis = """
+Системная проверка чистоты памяти: находит дубликаты, противоречия и устаревшие записи
+по настраиваемым правилам, присылает сводку с кнопками подтверждения (ничего не удаляет
+без решения владельца) и может еженедельно проверять память в фоне.
+"""
+created = 2026-11-07
+
+[permissions]
+read = []
+write = ["data/modules/memaudit", "data/memory"]
+network = []
+
+[contracts]
+provides = ["config:memaudit"]
+emits = ["initiative.signal"]

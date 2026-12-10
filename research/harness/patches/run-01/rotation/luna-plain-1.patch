@@ -1,0 +1,139 @@
+--- a/apogeus/gateway.py
++++ b/apogeus/gateway.py
+@@ -9,7 +9,10 @@
+ 
+ import hashlib
+ import json
++import os
+ import re
++import stat
++import threading
+ import tempfile
+ import time
+ import urllib.error
+@@ -18,6 +21,10 @@
+ from pathlib import Path
+ 
+ SECRET_RE = re.compile(r"\{secret:([A-Za-z0-9_]+)\}")
++_LOG_LOCKS_GUARD = threading.Lock()
++_LOG_LOCKS: dict[str, threading.RLock] = {}
++_LOG_FAILURES: dict[str, dict[str, float]] = {}
++_DEFAULT_LOG_MAX_BYTES = 5 * 1024 * 1024
+ 
+ 
+ class GatewayError(Exception):
+@@ -73,12 +80,17 @@
+         keys = load_secrets(cfg.secrets_dir)
+         if token:
+             keys[channel.upper() + "_TOKEN"] = token
+-        return cls(keys, cfg.get("gateway.allow"), cfg.data_dir / "logs/gateway.jsonl")
+-
+-    def __init__(self, secrets: dict[str, str], allow: dict[str, list[str]], log_path: Path | None):
++        return cls(keys, cfg.get("gateway.allow"), cfg.data_dir / "logs/gateway.jsonl",
++                   log_max_bytes=cfg.get("gateway.log_max_bytes", _DEFAULT_LOG_MAX_BYTES))
++
++    def __init__(self, secrets: dict[str, str], allow: dict[str, list[str]], log_path: Path | None,
++                 *, log_max_bytes: int = _DEFAULT_LOG_MAX_BYTES):
+         self._secrets = {k: v for k, v in secrets.items() if v}
+         self._allow = {k: set(v) for k, v in allow.items()}
+         self._log_path = log_path
++        self.log_max_bytes = int(log_max_bytes)
++        self._log_skipped = 0
++        self._last_skip_notice = 0.0
+ 
+     def allow(self, caller: str, hosts: list[str]):
+         self._allow.setdefault(caller, set()).update(hosts)
+@@ -108,9 +120,90 @@
+     def _log(self, rec: dict):
+         if not self._log_path:
+             return
+-        self._log_path.parent.mkdir(parents=True, exist_ok=True)
+-        with self._log_path.open("a", encoding="utf-8") as f:
+-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
++        try:
++            line = (json.dumps(rec, ensure_ascii=False) + "\n").encode("utf-8")
++            path = Path(self._log_path)
++            key = os.path.normcase(os.path.abspath(path))
++            with _LOG_LOCKS_GUARD:
++                lock = _LOG_LOCKS.setdefault(key, threading.RLock())
++            deadline = time.monotonic() + 0.25
++            while True:
++                try:
++                    with lock:
++                        self._append_log_record(path, line)
++                    return
++                except OSError:
++                    if time.monotonic() >= deadline:
++                        raise
++                    time.sleep(0.025)
++        except Exception:
++            key = os.path.normcase(os.path.abspath(Path(self._log_path)))
++            with _LOG_LOCKS_GUARD:
++                state = _LOG_FAILURES.setdefault(key, {"count": 0.0, "last_notice": 0.0})
++                state["count"] += 1
++                self._log_skipped = int(state["count"])
++            self._report_log_skips()
++
++    def _append_log_record(self, path: Path, line: bytes):
++        path.parent.mkdir(parents=True, exist_ok=True)
++        limit = self.log_max_bytes
++        if limit > 0 and path.exists() and path.stat().st_size >= limit:
++            self._rotate_log(path)
++        existed = path.exists()
++        mode = stat.S_IMODE(path.stat().st_mode) if existed else 0o600
++        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
++        fd = os.open(path, flags, mode)
++        try:
++            if not existed:
++                try:
++                    os.chmod(path, 0o600)
++                except OSError:
++                    pass
++            with os.fdopen(fd, "ab", closefd=False) as stream:
++                stream.write(line)
++                stream.flush()
++        finally:
++            os.close(fd)
++
++    @staticmethod
++    def _rotate_log(path: Path):
++        archives = [path.with_name(f"{path.stem}.{i}{path.suffix}") for i in range(1, 4)]
++        # Delete the oldest only after earlier archive moves have succeeded.
++        oldest = archives[2]
++        if oldest.exists():
++            oldest.unlink()
++        for src, dst in [(archives[1], archives[2]), (archives[0], archives[1]), (path, archives[0])]:
++            if src.exists():
++                src.replace(dst)
++
++    def _report_log_skips(self):
++        if not self._log_path:
++            return
++        key = os.path.normcase(os.path.abspath(Path(self._log_path)))
++        now = time.time()
++        try:
++            with _LOG_LOCKS_GUARD:
++                state = _LOG_FAILURES.setdefault(key, {"count": 0.0, "last_notice": 0.0})
++                if now - state["last_notice"] < 3600:
++                    return
++                count = int(state["count"])
++            service_log = Path(self._log_path).with_name("service.log")
++            service_log.parent.mkdir(parents=True, exist_ok=True)
++            mode = stat.S_IMODE(service_log.stat().st_mode) if service_log.exists() else 0o600
++            fd = os.open(service_log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, mode)
++            try:
++                with os.fdopen(fd, "a", encoding="utf-8", closefd=False) as stream:
++                    stream.write(f"gateway request log skipped {count} record(s)\n")
++                    stream.flush()
++            finally:
++                os.close(fd)
++            with _LOG_LOCKS_GUARD:
++                state["last_notice"] = now
++                state["count"] = 0.0
++                self._last_skip_notice = now
++                self._log_skipped = 0
++        except Exception:
++            pass
+ 
+     # --- запрос ---
+     def request(self, caller: str, method: str, url: str, *, json_body=None, data: bytes | None = None,

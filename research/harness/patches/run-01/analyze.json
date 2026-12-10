@@ -1,0 +1,541 @@
+{
+  "complete": true,
+  "issues": [],
+  "cases": [
+    "postcard_theme",
+    "rotation",
+    "style_directness"
+  ],
+  "models": {
+    "luna": {
+      "plain": {
+        "expected": 3,
+        "started": 3,
+        "completed": 3,
+        "first_accepted": 2,
+        "final_accepted": 2,
+        "attempts_observed": 4,
+        "runner_failures_observed": 0,
+        "times": {
+          "elapsed_s": 209.906,
+          "grade_s": 3.234,
+          "wall_s": 213.546
+        },
+        "tokens": {
+          "input": 859130,
+          "cache_read_input": 739584,
+          "cache_write_input": 0,
+          "output": 7639,
+          "total": 866769
+        }
+      },
+      "skill": {
+        "expected": 3,
+        "started": 3,
+        "completed": 3,
+        "first_accepted": 1,
+        "final_accepted": 1,
+        "attempts_observed": 5,
+        "runner_failures_observed": 0,
+        "times": {
+          "elapsed_s": 130.108,
+          "grade_s": 3.359,
+          "wall_s": 133.96800000000002
+        },
+        "tokens": {
+          "input": 530007,
+          "cache_read_input": 467072,
+          "cache_write_input": 0,
+          "output": 3956,
+          "total": 533963
+        }
+      }
+    },
+    "astra": {
+      "plain": {
+        "expected": 3,
+        "started": 3,
+        "completed": 3,
+        "first_accepted": 3,
+        "final_accepted": 3,
+        "attempts_observed": 3,
+        "runner_failures_observed": 0,
+        "times": {
+          "elapsed_s": 175.422,
+          "grade_s": 6.25,
+          "wall_s": 181.96800000000002
+        },
+        "tokens": {
+          "input": 446281,
+          "cache_read_input": 378624,
+          "cache_write_input": 0,
+          "output": 4246,
+          "total": 450527
+        }
+      },
+      "skill": {
+        "expected": 3,
+        "started": 3,
+        "completed": 3,
+        "first_accepted": 3,
+        "final_accepted": 3,
+        "attempts_observed": 3,
+        "runner_failures_observed": 0,
+        "times": {
+          "elapsed_s": 182.859,
+          "grade_s": 6.281000000000001,
+          "wall_s": 189.499
+        },
+        "tokens": {
+          "input": 476831,
+          "cache_read_input": 426496,
+          "cache_write_input": 0,
+          "output": 4222,
+          "total": 481053
+        }
+      }
+    },
+    "neon": {
+      "plain": {
+        "expected": 3,
+        "started": 3,
+        "completed": 3,
+        "first_accepted": 3,
+        "final_accepted": 3,
+        "attempts_observed": 3,
+        "runner_failures_observed": 0,
+        "times": {
+          "elapsed_s": 323.703,
+          "grade_s": 6.031,
+          "wall_s": 330.125
+        },
+        "tokens": {
+          "input": 599964,
+          "cache_read_input": 510153,
+          "cache_write_input": 0,
+          "output": 22307,
+          "total": 622271
+        }
+      },
+      "skill": {
+        "expected": 3,
+        "started": 3,
+        "completed": 3,
+        "first_accepted": 3,
+        "final_accepted": 3,
+        "attempts_observed": 3,
+        "runner_failures_observed": 0,
+        "times": {
+          "elapsed_s": 330.079,
+          "grade_s": 6.155,
+          "wall_s": 336.484
+        },
+        "tokens": {
+          "input": 610338,
+          "cache_read_input": 494448,
+          "cache_write_input": 0,
+          "output": 24730,
+          "total": 635068
+        }
+      }
+    }
+  },
+  "trajectories": [
+    {
+      "case": "postcard_theme",
+      "cid": "luna",
+      "arm": "plain",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 43.422,
+        "grade_s": 1.484,
+        "wall_s": 44.984
+      },
+      "tokens": {
+        "input": 201094,
+        "cache_read_input": 178304,
+        "cache_write_input": 0,
+        "output": 1284,
+        "total": 202378
+      }
+    },
+    {
+      "case": "rotation",
+      "cid": "luna",
+      "arm": "plain",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 99.031,
+        "grade_s": 1.75,
+        "wall_s": 100.922
+      },
+      "tokens": {
+        "input": 417430,
+        "cache_read_input": 376448,
+        "cache_write_input": 0,
+        "output": 4180,
+        "total": 421610
+      }
+    },
+    {
+      "case": "style_directness",
+      "cid": "luna",
+      "arm": "plain",
+      "complete": true,
+      "attempts": 2,
+      "first_pass": false,
+      "final_pass": false,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 67.453,
+        "grade_s": 0.0,
+        "wall_s": 67.64
+      },
+      "tokens": {
+        "input": 240606,
+        "cache_read_input": 184832,
+        "cache_write_input": 0,
+        "output": 2175,
+        "total": 242781
+      }
+    },
+    {
+      "case": "postcard_theme",
+      "cid": "luna",
+      "arm": "skill",
+      "complete": true,
+      "attempts": 2,
+      "first_pass": false,
+      "final_pass": false,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 37.265,
+        "grade_s": 0.0,
+        "wall_s": 37.422
+      },
+      "tokens": {
+        "input": 131614,
+        "cache_read_input": 117760,
+        "cache_write_input": 0,
+        "output": 918,
+        "total": 132532
+      }
+    },
+    {
+      "case": "rotation",
+      "cid": "luna",
+      "arm": "skill",
+      "complete": true,
+      "attempts": 2,
+      "first_pass": false,
+      "final_pass": false,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 38.422,
+        "grade_s": 0.0,
+        "wall_s": 38.656000000000006
+      },
+      "tokens": {
+        "input": 158404,
+        "cache_read_input": 140160,
+        "cache_write_input": 0,
+        "output": 1039,
+        "total": 159443
+      }
+    },
+    {
+      "case": "style_directness",
+      "cid": "luna",
+      "arm": "skill",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 54.421,
+        "grade_s": 3.359,
+        "wall_s": 57.89
+      },
+      "tokens": {
+        "input": 239989,
+        "cache_read_input": 209152,
+        "cache_write_input": 0,
+        "output": 1999,
+        "total": 241988
+      }
+    },
+    {
+      "case": "postcard_theme",
+      "cid": "astra",
+      "arm": "plain",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 39.422,
+        "grade_s": 1.485,
+        "wall_s": 41.0
+      },
+      "tokens": {
+        "input": 108730,
+        "cache_read_input": 70144,
+        "cache_write_input": 0,
+        "output": 937,
+        "total": 109667
+      }
+    },
+    {
+      "case": "rotation",
+      "cid": "astra",
+      "arm": "plain",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 99.25,
+        "grade_s": 1.281,
+        "wall_s": 100.64
+      },
+      "tokens": {
+        "input": 229034,
+        "cache_read_input": 208896,
+        "cache_write_input": 0,
+        "output": 2605,
+        "total": 231639
+      }
+    },
+    {
+      "case": "style_directness",
+      "cid": "astra",
+      "arm": "plain",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 36.75,
+        "grade_s": 3.484,
+        "wall_s": 40.328
+      },
+      "tokens": {
+        "input": 108517,
+        "cache_read_input": 99584,
+        "cache_write_input": 0,
+        "output": 704,
+        "total": 109221
+      }
+    },
+    {
+      "case": "postcard_theme",
+      "cid": "astra",
+      "arm": "skill",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 41.843,
+        "grade_s": 1.562,
+        "wall_s": 43.515
+      },
+      "tokens": {
+        "input": 125727,
+        "cache_read_input": 106624,
+        "cache_write_input": 0,
+        "output": 1084,
+        "total": 126811
+      }
+    },
+    {
+      "case": "rotation",
+      "cid": "astra",
+      "arm": "skill",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 90.735,
+        "grade_s": 1.453,
+        "wall_s": 92.328
+      },
+      "tokens": {
+        "input": 204999,
+        "cache_read_input": 194304,
+        "cache_write_input": 0,
+        "output": 2180,
+        "total": 207179
+      }
+    },
+    {
+      "case": "style_directness",
+      "cid": "astra",
+      "arm": "skill",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 50.281,
+        "grade_s": 3.266,
+        "wall_s": 53.656
+      },
+      "tokens": {
+        "input": 146105,
+        "cache_read_input": 125568,
+        "cache_write_input": 0,
+        "output": 958,
+        "total": 147063
+      }
+    },
+    {
+      "case": "postcard_theme",
+      "cid": "neon",
+      "arm": "plain",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 52.671,
+        "grade_s": 1.5,
+        "wall_s": 54.25
+      },
+      "tokens": {
+        "input": 121889,
+        "cache_read_input": 99812,
+        "cache_write_input": 0,
+        "output": 3416,
+        "total": 125305
+      }
+    },
+    {
+      "case": "rotation",
+      "cid": "neon",
+      "arm": "plain",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 161.016,
+        "grade_s": 1.172,
+        "wall_s": 162.391
+      },
+      "tokens": {
+        "input": 236923,
+        "cache_read_input": 202373,
+        "cache_write_input": 0,
+        "output": 12980,
+        "total": 249903
+      }
+    },
+    {
+      "case": "style_directness",
+      "cid": "neon",
+      "arm": "plain",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 110.016,
+        "grade_s": 3.359,
+        "wall_s": 113.484
+      },
+      "tokens": {
+        "input": 241152,
+        "cache_read_input": 207968,
+        "cache_write_input": 0,
+        "output": 5911,
+        "total": 247063
+      }
+    },
+    {
+      "case": "postcard_theme",
+      "cid": "neon",
+      "arm": "skill",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 104.563,
+        "grade_s": 1.453,
+        "wall_s": 106.094
+      },
+      "tokens": {
+        "input": 155888,
+        "cache_read_input": 121705,
+        "cache_write_input": 0,
+        "output": 6654,
+        "total": 162542
+      }
+    },
+    {
+      "case": "rotation",
+      "cid": "neon",
+      "arm": "skill",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 147.5,
+        "grade_s": 1.437,
+        "wall_s": 149.015
+      },
+      "tokens": {
+        "input": 276193,
+        "cache_read_input": 235686,
+        "cache_write_input": 0,
+        "output": 12665,
+        "total": 288858
+      }
+    },
+    {
+      "case": "style_directness",
+      "cid": "neon",
+      "arm": "skill",
+      "complete": true,
+      "attempts": 1,
+      "first_pass": true,
+      "final_pass": true,
+      "runner_failures": 0,
+      "times": {
+        "elapsed_s": 78.016,
+        "grade_s": 3.265,
+        "wall_s": 81.375
+      },
+      "tokens": {
+        "input": 178257,
+        "cache_read_input": 137057,
+        "cache_write_input": 0,
+        "output": 5411,
+        "total": 183668
+      }
+    }
+  ]
+}

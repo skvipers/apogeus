@@ -1,0 +1,22 @@
+id = "ttsetup"
+name = "Озвучка"
+status = "active"
+tier = "system"
+license = "MIT"
+allow_fork = false
+hypothesis = """
+Системный мастер установки и управления локальной озвучкой (Piper, Silero, ffmpeg):
+пошаговая установка и переключение движков с подтверждением каждого действия, замер
+скорости синтеза и настройка параметров озвучки.
+"""
+created = 2026-11-17
+
+[permissions]
+read = []
+write = ["data/modules/ttsetup", "config/apogeus.toml"]
+network = ["github.com", "huggingface.co", "release-assets.githubusercontent.com", "objects.githubusercontent.com",
+           "cdn-lfs.huggingface.co", "cas-bridge.xethub.hf.co"]
+# The Silero model (models.silero.ai) is downloaded by python inside the Silero venv, bypassing the gateway like pip — with owner confirmation
+
+[contracts]
+provides = ["config:ttsetup"]

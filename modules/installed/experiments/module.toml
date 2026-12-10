@@ -1,0 +1,26 @@
+id = "experiments"
+name = "Эксперименты"
+status = "active"
+tier = "installed"
+license = "MIT"
+allow_fork = true
+hypothesis = """
+Создание и запуск Python-экспериментов на машине сервера. Каждый запуск подтверждает владелец.
+После завершения доступны отчёт, длительность и заявленный скриптом расход. Успешный результат
+можно предложить в бэклог командой /exp promote.
+"""
+created = 2026-11-05
+
+[permissions]
+read = []
+write = ["data/modules/experiments"]
+network = []
+
+[contracts]
+provides = ["config:experiments", "experiments.validate_config"]
+
+[config_descriptions]
+timeout_s = "Таймаут для новых экспериментов и сценариев без своего таймаута, в секундах."
+max_timeout_s = "Максимальное время любого запуска, от 5 до 3600 секунд."
+allow_paid = "Разрешать запросы на платные запуски. Каждый запуск требует подтверждения."
+max_usd = "Максимальный заявленный бюджет одного платного запуска, до 20 USD. Скрипт сам учитывает расходы."

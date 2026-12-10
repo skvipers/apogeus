@@ -1,0 +1,38 @@
+id = "calendar"
+name = "Календарь"
+status = "active"
+tier = "system"
+license = "MIT"
+allow_fork = false
+hypothesis = """
+Системная служба календарей: хранит независимые именованные календари (личные, системные
+и создаваемые отдельными модулями), изолирует их записи друг от друга, поддерживает поиск,
+повторяющиеся события и своевременные напоминания через шину инициативы.
+"""
+created = 2026-11-26
+
+[permissions]
+core = ["proposals"]
+read = []
+write = ["data/modules/calendar"]
+network = []
+
+[contracts]
+provides = [
+  "config:calendar",
+  "calendar.list_calendars",
+  "calendar.ensure",
+  "calendar.add",
+  "calendar.events",
+  "calendar.delete",
+  "calendar.clear",
+  "calendar_view.aethon",
+]
+emits = ["initiative.signal"]
+consumes = ["leisure.ride_briefing"]
+
+[config_descriptions]
+briefing_enabled = "Показывать и запускать событие «Утренняя сводка» в системном календаре."
+briefing_time = "Время начала сводки в формате ЧЧ:ММ."
+briefing_days = 'Дни недели, например ["пн", "ср", "пт"].'
+briefing_every_weeks = "Повтор каждые N недель, от 1 до 52, начиная с недели переноса расписания."

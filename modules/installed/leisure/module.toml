@@ -1,0 +1,30 @@
+id = "leisure"
+name = "Досуг"
+status = "active"
+tier = "installed"
+license = "MIT"
+allow_fork = true
+hypothesis = """
+Прогноз погоды (Open-Meteo), расчёт комфортных окон для открытого транспорта (велосипед, самокат,
+моноколесо, мотоцикл и др.) и коллекция настольных игр.
+"""
+created = 2026-11-04
+review_after = 2026-12-04
+
+[permissions]
+read = ["memory.profile"]
+write = ["data/modules/leisure"]
+network = ["api.open-meteo.com", "geocoding-api.open-meteo.com"]
+
+[contracts]
+provides = ["ride_snapshot", "leisure.ride_briefing", "leisure.default_forecast", "config:leisure", "leisure.validate_config"]
+consumes = ["events_wanted"]
+emits = ["initiative.signal", "ride_window"]
+
+[config_descriptions]
+city = "Город для прогноза. Для поиска по названию оставьте координаты пустыми."
+country = "Страна для справки. Команда /city заполняет её автоматически."
+lat = "Широта от −90 до 90. Заполните обе координаты, чтобы выбрать точное место."
+lon = "Долгота от −180 до 180. Пустые координаты включают поиск по городу."
+vehicles = "Ваш транспорт для поездок, по одному названию на строку."
+ride = "Условия для поездки: температура в °C, ветер и порывы в м/с, вероятность осадков в процентах, интервал и длительность в часах."

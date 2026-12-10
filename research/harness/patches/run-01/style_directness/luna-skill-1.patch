@@ -1,0 +1,39 @@
+--- a/apogeus/personality.py
++++ b/apogeus/personality.py
+@@ -18,6 +18,7 @@
+     "address": {"ты", "вы"},
+     "humor": {0, 1, 2, 3},
+     "verbosity": {0, 1, 2},
++    "directness": {0, 1, 2},
+     "initiative_per_day": range(0, 21),
+ }
+ 
+@@ -26,6 +27,11 @@
+     1: "Шути, только если владелец шутит первым.",
+     2: "Шути сам, когда это естественно и уместно; не чаще раза за несколько сообщений.",
+     3: "Можешь шутить свободно и по-дружески подкалывать; в серьёзных ситуациях — сдержанность.",
++}
++DIRECTNESS_RULES = {
++    0: "Давай мягко сформулированную обратную связь.",
++    1: "Давай прямую, но тактично сформулированную обратную связь.",
++    2: "Сразу формулируй выводы.",
+ }
+ VERBOSITY_RULES = {
+     0: "Отвечай предельно коротко: 1–3 предложения, если не просят больше.",
+@@ -108,11 +114,15 @@
+ 
+     # --- системный промпт ---
+     def system_prompt(self, *, draft_style: dict | None = None) -> str:
+-        s = self.style() if draft_style is None else draft_style
++        s = self.style()
++        if draft_style is not None:
++            s.update(draft_style)
++        directness = self.knob_value("directness", s.get("directness", 1))
+         style_rules = "\n".join([
+             f"- Обращайся к владельцу на «{s['address']}».",
+             f"- Юмор: {HUMOR_RULES[s['humor']]}",
+             f"- Объём: {VERBOSITY_RULES[s['verbosity']]}",
++            f"- Прямота: {DIRECTNESS_RULES[directness]}",
+         ])
+         return "\n\n".join(filter(None, [
+             f"Твоё имя — {self.assistant_name}.",

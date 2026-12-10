@@ -1,0 +1,14 @@
+id = "appearance"
+name = "Темы приложения"
+status = "active"
+created = 2026-12-02
+tier = "system"
+license = "MIT"
+allow_fork = false
+hypothesis = "Именованные темы интерфейса владельца для Windows и Android."
+[permissions]
+read = ["data/modules/appearance"]
+write = ["data/modules/appearance"]
+network = []
+[contracts]
+provides = ["appearance", "appearance_themes", "appearance.save_preview"]

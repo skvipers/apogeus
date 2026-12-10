@@ -1,0 +1,25 @@
+--- a/modules/installed/atmosphere/module.py
++++ b/modules/installed/atmosphere/module.py
+@@ -50,12 +50,18 @@
+             return "Владелец разрешил эффекты по контексту. Если уместно, добавь @snow к праздничному ответу."
+ 
+     @api.directive("postcard", r"^@postcard[ \t]+([^\n]+)$",
+-                   "По просьбе создать поздравление добавь @postcard и текст внутри открытки одной строкой. "
+-                   "В обычном тексте скажи, что открытка готова.")
++                   "По просьбе создать поздравление добавь @postcard, при желании тему [neutral], [birthday] или [new_year] "
++                   "и текст внутри открытки одной строкой. В обычном тексте скажи, что открытка готова.")
+     def postcard(matches):
+-        message = matches[0].strip()[:1200]
++        raw = matches[0].strip()
++        theme = "neutral"
++        match = re.match(r"^\[(neutral|birthday|new_year)\](?:[ \t]+(.*)|$)", raw)
++        if match:
++            theme = match.group(1)
++            raw = (match.group(2) or "").strip()
++        message = raw[:1200]
+         if message:
+-            return Card(message, {"type": "greeting_postcard", "text": message})
++            return Card(message, {"type": "greeting_postcard", "text": message, "theme": theme})
+ 
+     @api.command("atmosphere", "снег или привязка к календарю: /atmosphere snow | calendar ID | calendar off")
+     def command(args):

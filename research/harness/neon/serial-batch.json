@@ -1,0 +1,206 @@
+[
+  {
+    "requested": {
+      "thought_level": "low"
+    },
+    "evidence": [
+      {
+        "method": "session/new",
+        "config_id": null,
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "model",
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "thought_level",
+        "model": "gemini-4-neon",
+        "thought_level": "low"
+      }
+    ],
+    "agent": {
+      "name": "Antigravity ACP Server",
+      "version": "1.5.14"
+    },
+    "notification_counts": {
+      "config_option_update/": 1,
+      "available_commands_update/": 3,
+      "usage_update/": 2,
+      "session_info_update/": 1,
+      "agent_thought_chunk/text": 1,
+      "agent_message_chunk/text": 3
+    },
+    "stop_reason": "end_turn",
+    "usage": {
+      "inputTokens": 9223,
+      "outputTokens": 678,
+      "cachedReadTokens": 0,
+      "cachedWriteTokens": 0,
+      "thoughtTokens": 629,
+      "totalTokens": 9901
+    },
+    "output": "@use project_lookup d-814|Red Kite\nNONE\n@use note_find проверка сборки\n@use delivery_state 31\nNONE\n@use project_lookup dev-B|Boreal 7",
+    "elapsed_s": 9.016,
+    "arm": "prose",
+    "exact_lines": 6,
+    "exact_batch": true
+  },
+  {
+    "requested": {
+      "thought_level": "low"
+    },
+    "evidence": [
+      {
+        "method": "session/new",
+        "config_id": null,
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "model",
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "thought_level",
+        "model": "gemini-4-neon",
+        "thought_level": "low"
+      }
+    ],
+    "agent": {
+      "name": "Antigravity ACP Server",
+      "version": "1.5.14"
+    },
+    "notification_counts": {
+      "config_option_update/": 1,
+      "available_commands_update/": 3,
+      "usage_update/": 2,
+      "session_info_update/": 1,
+      "agent_thought_chunk/text": 1,
+      "agent_message_chunk/text": 3
+    },
+    "stop_reason": "end_turn",
+    "usage": {
+      "inputTokens": 9225,
+      "outputTokens": 701,
+      "cachedReadTokens": 0,
+      "cachedWriteTokens": 0,
+      "thoughtTokens": 652,
+      "totalTokens": 9926
+    },
+    "output": "@use project_lookup d-814|Red Kite\nNONE\n@use note_find проверка сборки\n@use delivery_state 31\nNONE\n@use project_lookup dev-B|Boreal 7",
+    "elapsed_s": 9.671,
+    "arm": "signature",
+    "exact_lines": 6,
+    "exact_batch": true
+  },
+  {
+    "requested": {
+      "thought_level": "low"
+    },
+    "evidence": [
+      {
+        "method": "session/new",
+        "config_id": null,
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "model",
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "thought_level",
+        "model": "gemini-4-neon",
+        "thought_level": "low"
+      }
+    ],
+    "agent": {
+      "name": "Antigravity ACP Server",
+      "version": "1.5.14"
+    },
+    "notification_counts": {
+      "config_option_update/": 1,
+      "available_commands_update/": 3,
+      "usage_update/": 2,
+      "session_info_update/": 1,
+      "agent_thought_chunk/text": 1,
+      "agent_message_chunk/text": 3
+    },
+    "stop_reason": "end_turn",
+    "usage": {
+      "inputTokens": 9223,
+      "outputTokens": 625,
+      "cachedReadTokens": 0,
+      "cachedWriteTokens": 0,
+      "thoughtTokens": 576,
+      "totalTokens": 9848
+    },
+    "output": "@use project_lookup d-814|Red Kite\nNONE\n@use note_find проверка сборки\n@use delivery_state 31\nNONE\n@use project_lookup dev-B|Boreal 7",
+    "elapsed_s": 8.828,
+    "arm": "signature",
+    "exact_lines": 6,
+    "exact_batch": true
+  },
+  {
+    "requested": {
+      "thought_level": "low"
+    },
+    "evidence": [
+      {
+        "method": "session/new",
+        "config_id": null,
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "model",
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "thought_level",
+        "model": "gemini-4-neon",
+        "thought_level": "low"
+      }
+    ],
+    "agent": {
+      "name": "Antigravity ACP Server",
+      "version": "1.5.14"
+    },
+    "notification_counts": {
+      "config_option_update/": 1,
+      "available_commands_update/": 3,
+      "usage_update/": 2,
+      "session_info_update/": 1,
+      "agent_thought_chunk/text": 1,
+      "agent_message_chunk/text": 3
+    },
+    "stop_reason": "end_turn",
+    "usage": {
+      "inputTokens": 9217,
+      "outputTokens": 557,
+      "cachedReadTokens": 0,
+      "cachedWriteTokens": 0,
+      "thoughtTokens": 508,
+      "totalTokens": 9774
+    },
+    "output": "@use project_lookup d-814|Red Kite\nNONE\n@use note_find проверка сборки\n@use delivery_state 31\nNONE\n@use project_lookup dev-B|Boreal 7",
+    "elapsed_s": 9.297,
+    "arm": "prose",
+    "exact_lines": 6,
+    "exact_batch": true
+  }
+]

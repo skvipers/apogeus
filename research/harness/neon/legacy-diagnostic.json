@@ -1,0 +1,19 @@
+{
+  "observed_terms": [
+    "http",
+    "connect",
+    "refused",
+    "mcp",
+    "failed to initialize"
+  ],
+  "bound": "diagnostic emitted by the ACP agent, wording beyond the whitelist withheld",
+  "http_status_codes": [],
+  "line_count": 1,
+  "chars": 353,
+  "independent_retry": {
+    "refused": true,
+    "mcp_initialization": true,
+    "transport_http": true,
+    "target_loopback": true
+  }
+}

@@ -1,0 +1,7 @@
+[project]
+name = "apogeus"
+version = "0.8.160"
+description = "Personal assistant: one conversational core, modules with lifecycle, dev/prod with rollback"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = []

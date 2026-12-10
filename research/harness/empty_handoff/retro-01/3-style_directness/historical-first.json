@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "category": "",
+  "usage": {
+    "input_tokens": 59970,
+    "cached_input_tokens": 51456,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 416,
+    "reasoning_output_tokens": 0
+  },
+  "model": "gpt-6-luna",
+  "confirmed": "cli_model_and_effort_flags",
+  "effort": "low",
+  "skill_read": null,
+  "completed_turns": 1,
+  "elapsed_s": 20.641,
+  "case": "style_directness",
+  "cid": "luna",
+  "arm": "plain",
+  "attempt": 1,
+  "passed": false,
+  "runner_ok": true,
+  "gate": {},
+  "changed": false,
+  "out_of_scope_files": 0,
+  "patch_file": null,
+  "delivery": null,
+  "grade_s": 0.0,
+  "wall_s": 20.734
+}

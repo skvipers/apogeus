@@ -1,0 +1,49 @@
+--- a/apogeus/personality.py
++++ b/apogeus/personality.py
+@@ -18,6 +18,7 @@
+     "address": {"ты", "вы"},
+     "humor": {0, 1, 2, 3},
+     "verbosity": {0, 1, 2},
++    "directness": {0, 1, 2},
+     "initiative_per_day": range(0, 21),
+ }
+ 
+@@ -32,6 +33,11 @@
+     1: "Отвечай коротко; развёрнуто — только если тема сложная или просят.",
+     2: "Можно отвечать подробно, со структурой, если это помогает.",
+ }
++DIRECTNESS_RULES = {
++    0: "Обратную связь давай мягко и бережно, сначала отмечая сильные стороны.",
++    1: "Говори прямо, но тактично и уважительно.",
++    2: "Говори прямо и сразу называй выводы, без лишних предисловий.",
++}
+ 
+ 
+ class Personality:
+@@ -43,7 +49,9 @@
+ 
+     # --- стиль ---
+     def default_style(self) -> dict:
+-        return tomllib.loads((self.release_dir / "style.toml").read_text(encoding="utf-8"))
++        style = tomllib.loads((self.release_dir / "style.toml").read_text(encoding="utf-8"))
++        style.setdefault("directness", 1)
++        return style
+ 
+     def style(self) -> dict:
+         style = self.default_style()
+@@ -108,11 +116,14 @@
+ 
+     # --- системный промпт ---
+     def system_prompt(self, *, draft_style: dict | None = None) -> str:
+-        s = self.style() if draft_style is None else draft_style
++        s = self.style()
++        if draft_style is not None:
++            s.update(draft_style)
+         style_rules = "\n".join([
+             f"- Обращайся к владельцу на «{s['address']}».",
+             f"- Юмор: {HUMOR_RULES[s['humor']]}",
+             f"- Объём: {VERBOSITY_RULES[s['verbosity']]}",
++            f"- Прямота: {DIRECTNESS_RULES[s['directness']]}",
+         ])
+         return "\n\n".join(filter(None, [
+             f"Твоё имя — {self.assistant_name}.",

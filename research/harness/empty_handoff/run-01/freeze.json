@@ -1,0 +1,76 @@
+{
+  "utc": "2026-12-04T20:53:41.003519+00:00",
+  "inputs": {
+    "empty_handoff/cases.py": "8a69fe46519630f9bf51f8271edb420ee654ad5e291dfab0c348bb4160b53ce6",
+    "empty_handoff/study.py": "865e57396b878d8f6464e5f66ea174186862ae3cecbcfb1f59c4e01c01324955",
+    "empty_handoff/protocol.md": "afb9448f3edd06a7f0d512db2355d9e2b6eab095963e075456b9bb5c83ef83c3",
+    "patches/inference.py": "a040a6aee9eaab852dbb9c8dcfb15c596bc1f6b07795a9152a70b1658ca0346d",
+    "patches/bench.py": "a2b81b40bc517872f2389812c655924c8e43fb0bc82381dca1849fddb6f7c4ba",
+    "patches/probe_delivery.py": "fc2786694c458af3831952ebbbb01cf9c7bacd83d959f0109533c82c591c5526"
+  },
+  "cases": {
+    "reply_preview": {
+      "base": "704dff10560811ba178b50e8721b42253e8ef2fb",
+      "fixed": "f75a95d6cbe60d00938d26ab4a568e13b738c2d3",
+      "before": {
+        "ok": false,
+        "tests": 4,
+        "failed": [
+          "test_creation_event",
+          "test_empty_values",
+          "test_return_and_page"
+        ]
+      },
+      "after": {
+        "ok": true,
+        "tests": 4,
+        "failed": []
+      }
+    },
+    "theme_exchange": {
+      "base": "f75a95d6cbe60d00938d26ab4a568e13b738c2d3",
+      "fixed": "0b349b2812f9cc9b243a46c27297689b123def6e",
+      "before": {
+        "ok": false,
+        "tests": 4,
+        "failed": [
+          "test_roundtrip_collision_and_active",
+          "test_builtin_export"
+        ]
+      },
+      "after": {
+        "ok": true,
+        "tests": 4,
+        "failed": []
+      }
+    },
+    "briefing_heading": {
+      "base": "f75a95d6cbe60d00938d26ab4a568e13b738c2d3",
+      "fixed": "56222edd787d0d42f5355dfed271b1917194d45f",
+      "before": {
+        "ok": false,
+        "tests": 3,
+        "failed": [
+          "test_issue_on_same_and_following_day",
+          "test_month_inflections",
+          "test_month_inflections",
+          "test_month_inflections",
+          "test_month_inflections",
+          "test_month_inflections",
+          "test_month_inflections",
+          "test_month_inflections",
+          "test_month_inflections",
+          "test_month_inflections",
+          "test_month_inflections",
+          "test_month_inflections",
+          "test_month_inflections"
+        ]
+      },
+      "after": {
+        "ok": true,
+        "tests": 3,
+        "failed": []
+      }
+    }
+  }
+}

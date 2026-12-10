@@ -1,0 +1,21 @@
+id = "budget"
+name = "Бюджет"
+status = "active"
+tier = "system"
+license = "MIT"
+allow_fork = false
+hypothesis = """
+Учёт расходов на модели и фоновые задачи: дневной бюджет с переносом неизрасходованного
+остатка, реестр оценок стоимости регулярных задач и наглядная сводка расходов на неделю.
+"""
+created = 2026-11-06
+
+[permissions]
+core = ["model_usage", "agent_runs", "proposals"]
+read = ["logs/model.jsonl", "state/agent_runs.json", "state/proposals.json"]
+write = ["data/modules/budget"]
+network = []
+
+[contracts]
+provides = ["budget", "config:budget"]
+consumes = ["extra_spend"]

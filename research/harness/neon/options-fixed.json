@@ -1,0 +1,74 @@
+[
+  {
+    "requested": {
+      "thought_level": "low"
+    },
+    "evidence": [
+      {
+        "method": "session/new",
+        "config_id": null,
+        "model": "gemini-4-neon",
+        "thinking_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "model",
+        "model": "gemini-4-neon",
+        "thinking_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "thinking_level",
+        "model": "gemini-4-neon",
+        "thinking_level": "low"
+      }
+    ],
+    "agent": {
+      "name": "antigravity-acp",
+      "version": "1.5.2"
+    },
+    "notification_counts": {
+      "agent_message_chunk/text": 1
+    },
+    "stop_reason": "end_turn",
+    "error": "mcp_initialization_failed",
+    "elapsed_s": 20.109,
+    "arm": "thought_level"
+  },
+  {
+    "requested": {
+      "thinking_level": "low"
+    },
+    "evidence": [
+      {
+        "method": "session/new",
+        "config_id": null,
+        "model": "gemini-4-neon",
+        "thinking_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "model",
+        "model": "gemini-4-neon",
+        "thinking_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "thinking_level",
+        "model": "gemini-4-neon",
+        "thinking_level": "low"
+      }
+    ],
+    "agent": {
+      "name": "antigravity-acp",
+      "version": "1.5.2"
+    },
+    "notification_counts": {
+      "agent_message_chunk/text": 1
+    },
+    "stop_reason": "end_turn",
+    "error": "mcp_initialization_failed",
+    "elapsed_s": 14.765,
+    "arm": "thinking_level"
+  }
+]

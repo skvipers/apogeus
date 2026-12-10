@@ -1,0 +1,26 @@
+id = "music"
+name = "Музыка"
+status = "experimental"
+tier = "installed"
+license = "MIT"
+allow_fork = true
+hypothesis = """
+Музыка из подключённых папок играет в чате владельца. Внешние плейлисты можно открыть по подтверждению.
+"""
+created = 2026-11-05
+review_after = 2026-12-05
+
+[permissions]
+read = []
+write = ["data/modules/music"]
+network = []
+
+[contracts]
+provides = ["config:music", "music.track", "music.sources"]
+
+[config_descriptions]
+folders = "Музыкальные папки, доступные серверу. Список абсолютных путей."
+player = "Программа для запуска внешних плейлистов."
+default = "Предпочитаемый внешний плейлист."
+playlists = "Внешние плейлисты по названию."
+spotify_client_id = "Client ID приложения Spotify. Redirect URI: http://127.0.0.1:43821/callback"

@@ -1,0 +1,40 @@
+diff --git a/modules/system/appearance/module.py b/modules/system/appearance/module.py
+index 507144e..4206776 100644
+--- a/modules/system/appearance/module.py
++++ b/modules/system/appearance/module.py
+@@ -99,6 +99,35 @@ def setup(api):
+             result = themes("")
+         elif args.startswith("use ") and args[4:].strip():
+             result = themes(args[4:].strip())
++        elif args.startswith("export ") and args[7:].strip():
++            name = args[7:].strip()
++            catalog = themes()
++            spec = catalog["themes"].get(name)
++            if spec is None:
++                return f"Не знаю тему «{name}»."
++            data = (json.dumps(spec, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
++            return api.file(f"Тема «{name}» сохранена в файле.", "theme.json", data)
++        elif args.startswith("import "):
++            raw = args[7:].strip()
++            if not raw:
++                return "Укажи JSON темы после /theme import."
++            try:
++                spec = validate(json.loads(raw))
++            except (ValueError, TypeError, RecursionError):
++                return "Не удалось импортировать тему: проверь JSON и поля темы."
++            with lock:
++                state = store.load()
++                name = spec["name"].strip()
++                base = name
++                suffix = 2
++                while name in state["themes"] or name in BUILTIN_THEMES:
++                    label = f" {suffix}"
++                    name = base[:48 - len(label)] + label
++                    suffix += 1
++                spec["name"] = name
++                state["themes"][name] = spec
++                store.save(state)
++            return f"Импортирована тема «{name}». Она сохранена, но не активирована."
+         if result is not None:
+             return "Тема: " + result["active"].get("name", "Стандартная")
+         current = themes()

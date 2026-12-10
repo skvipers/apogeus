@@ -1,0 +1,110 @@
+# Instance settings. Secrets are never written here — they live in secrets/*.env.
+
+[instance]
+name = "prod"          # prod | dev — shown in /status and in the prompt
+timezone = ""          # e.g. "Europe/Minsk"; empty = OS timezone
+
+[paths]
+# Shared root for working copies (/pull and agents); empty = <home>-work next to the instance home.
+work_root = ""
+
+[gateway]
+# Log file size in bytes before rotation into one of three archives.
+log_max_bytes = 5242880
+
+[modules]
+# Empty enabled = load all modules except those listed in disabled.
+# For family/guest instances, disable owner-only modules here (folders, experiments, codex...).
+enabled = []
+disabled = []
+
+[provider]
+kind = "echo"          # first launch without a model; dialog provider is chosen in the app
+model = "sonnet"
+openai_model = "gpt-5.4"  # kind = "openai" uses OPENAI_API_KEY from secrets/*.env
+codex_model = ""       # empty = model from authorized Codex CLI settings
+codex_path = ""        # empty = search npm installation or codex.exe in PATH
+claude_path = ""       # empty = auto-detect (PATH or VSCode extension)
+
+[local_model]
+url = "http://localhost:11434"
+model = "qwen3:8b"
+
+[harness]
+tool_catalog = "compact"       # full = include all tool descriptions in every dialog
+escalation_connection = ""     # connection ID to continue dialog when a round repeats without new data
+
+# Registry of connected models, role slots, and two-tier limits (optional; without them [provider] and [local_model] apply):
+# [providers.claude_main]
+# kind = "claude_code"
+# model = "sonnet"
+# [providers.claude_main.limits]
+# max_requests_per_day = 200
+# max_usd_per_day = 10.0
+#
+# [providers.codex_main]
+# kind = "codex"
+# model = "gpt-5.4"
+#
+# [providers.local_qwen]
+# kind = "ollama"
+# url = "http://localhost:11434"
+# model = "qwen3:8b"
+#
+# [roles]
+# dialog = ["claude_main", "codex_main"]     # primary dialog + fallback on limit/failure
+# routine = ["local_qwen", "claude_main"]    # background tasks (initiative, triage, modules)
+# code = ["claude_main", "codex_main"]       # pool of code runners (/improve N --via <id>)
+# agents = ["claude_main"]
+#
+# [limits]                                   # per-instance quota (for family/team; 0 = unlimited)
+# max_requests_per_day = 0
+# max_usd_per_day = 0.0
+# allowed_roles = []                         # empty = all roles allowed
+# on_limit = "fallback"                      # "fallback" (to local model) | "pause"
+# fallback = "local_qwen"
+
+[execution]
+# true: deployment requires Docker Desktop with a local Linux image (Python 3.12+, Git for APOGEUS tests).
+# Requires the ID of an already installed image (sha256:…), no pulling. /improve waits for an isolated runner.
+# false: legacy test execution under the owner's account.
+require_isolated_tests = false
+test_image = ""
+
+[dev]
+# Self-improvement: where the APOGEUS repository lives and where the developer agent creates worktrees.
+repo = ""              # e.g. D:\\projects\\apogeus; empty = /improve unavailable
+worktrees = ""         # empty = %TEMP%\apogeus-dev\<instance> (must be outside the instance home)
+external_inbox = ""    # e.g. D:/apogeus-work/intake
+model = "sonnet"
+timeout_min = 30
+budget_usd = 3         # cap per improvement run (under subscription, CLI estimate)
+
+[telegram]
+enabled = false        # set to true after placing the bot token in secrets/telegram.env
+owner_chat_id = 0      # your chat id: messages are accepted only from this chat
+# Enable after deploying and verifying a compatible release for rollback (see ARCHITECTURE §8).
+durable_delivery = false
+
+[contacts]
+# Assistant name used in dialog and when introduced to contacts.
+assistant_name = "Omi"
+
+[nanobrain]
+# Source identifier in bridge logs under data/nanobrain/.
+source = "apogeus"
+
+# Bind the app on the server to the main project machine on first registration.
+# Specify the verified device ID (the device_id field from GET /api/v1/session).
+# [workspace]
+# server_device_id = "<device_id>"
+
+# New project chat. From available code connections, the first matching task rule is chosen,
+# then the project preference, then the code role order.
+# [[workspace.model_rules]]
+# project = "sample"  # omit for a rule shared across all projects
+# contains = ["review"]
+# model = "reviewer"  # configured connection ID
+#
+# [workspace.project_models]
+# sample = "coder"

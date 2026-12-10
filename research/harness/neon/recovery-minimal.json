@@ -1,0 +1,98 @@
+[
+  {
+    "requested": {
+      "thought_level": "low"
+    },
+    "evidence": [
+      {
+        "method": "session/new",
+        "config_id": null,
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "model",
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "thought_level",
+        "model": "gemini-4-neon",
+        "thought_level": "low"
+      }
+    ],
+    "agent": {
+      "name": "Antigravity ACP Server",
+      "version": "1.5.14"
+    },
+    "notification_counts": {
+      "config_option_update/": 1,
+      "available_commands_update/": 3,
+      "usage_update/": 2,
+      "session_info_update/": 1,
+      "agent_message_chunk/text": 1
+    },
+    "stop_reason": "end_turn",
+    "usage": {
+      "inputTokens": 8989,
+      "outputTokens": 19,
+      "cachedReadTokens": 0,
+      "cachedWriteTokens": 0,
+      "thoughtTokens": 17,
+      "totalTokens": 9008
+    },
+    "output": "READY",
+    "elapsed_s": 5.203,
+    "arm": "isolated-flags-apogeus-childenv"
+  },
+  {
+    "requested": {
+      "thought_level": "low"
+    },
+    "evidence": [
+      {
+        "method": "session/new",
+        "config_id": null,
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "model",
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      },
+      {
+        "method": "session/set_config_option",
+        "config_id": "thought_level",
+        "model": "gemini-4-neon",
+        "thought_level": "low"
+      }
+    ],
+    "agent": {
+      "name": "Antigravity ACP Server",
+      "version": "1.5.14"
+    },
+    "notification_counts": {
+      "config_option_update/": 1,
+      "available_commands_update/": 3,
+      "usage_update/": 2,
+      "session_info_update/": 1,
+      "agent_message_chunk/text": 1
+    },
+    "stop_reason": "end_turn",
+    "usage": {
+      "inputTokens": 8995,
+      "outputTokens": 24,
+      "cachedReadTokens": 0,
+      "cachedWriteTokens": 0,
+      "thoughtTokens": 22,
+      "totalTokens": 9019
+    },
+    "output": "READY",
+    "elapsed_s": 14.735,
+    "arm": "profile-flags-apogeus-childenv"
+  }
+]

@@ -1,0 +1,21 @@
+id = "atmosphere"
+name = "Атмосфера"
+status = "experimental"
+tier = "installed"
+license = "MIT"
+allow_fork = true
+hypothesis = "Короткие визуальные эффекты и поздравительные открытки в приложении владельца."
+created = 2026-12-02
+review_after = 2027-01-02
+
+[permissions]
+read = []
+write = ["data/modules/atmosphere"]
+network = []
+
+[contracts]
+provides = ["config:atmosphere"]
+consumes = ["calendar.events"]
+
+[config_descriptions]
+allow_context = "Разрешать эффекты по контексту"

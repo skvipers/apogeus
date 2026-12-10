@@ -1,0 +1,23 @@
+id = "notes"
+name = "Заметки"
+status = "active"
+tier = "system"
+license = "MIT"
+allow_fork = false
+hypothesis = """
+Личные и проектные заметки с тегами, артефактами и связями с другими заметками.
+Одну запись можно привязать к нескольким проектам и решениям. Владелец управляет
+заметками в приложении и может отдельно разрешить ИИ создавать и редактировать записи.
+"""
+created = 2026-11-05
+
+[permissions]
+read = []
+write = ["data/modules/notes"]
+network = []
+
+[config_descriptions]
+ai_write = "Разрешать ИИ создавать и изменять заметки."
+
+[contracts]
+provides = ["config:notes", "notes.list", "notes.get", "notes.save", "notes.request_delete"]

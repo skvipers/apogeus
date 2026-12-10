@@ -1,0 +1,21 @@
+diff --git a/bridge/store.py b/bridge/store.py
+index 9c1a4f7..0d9fdbc 100644
+--- a/bridge/store.py
++++ b/bridge/store.py
+@@ -82,6 +82,7 @@ class Store:
+         status=None,
+         source=None,
+         author_name=None,
++        reply_preview=None,
+     ):
+         seq = db.execute("SELECT coalesce(max(seq),0)+1 FROM messages").fetchone()[0]
+         m = dict(
+@@ -105,6 +106,8 @@ class Store:
+             m["source"] = source
+         if author_name:
+             m["author_name"] = author_name
++        if reply_preview:
++            m["reply_preview"] = reply_preview
+         db.execute("INSERT INTO messages VALUES (?,?,?)", (seq, m["id"], json.dumps(m)))
+         self.emit(db, "message.created", m)
+         return m

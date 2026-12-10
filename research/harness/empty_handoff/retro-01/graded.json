@@ -1,0 +1,490 @@
+[
+  {
+    "status": "ok",
+    "category": "",
+    "usage": {
+      "input_tokens": 217929,
+      "cached_input_tokens": 192000,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3504,
+      "reasoning_output_tokens": 0
+    },
+    "model": "gpt-6-luna",
+    "confirmed": "cli_model_and_effort_flags",
+    "effort": "low",
+    "skill_read": null,
+    "completed_turns": 1,
+    "elapsed_s": 82.375,
+    "role": "retry-luna",
+    "cid": "luna",
+    "first_number": 1,
+    "case": "rotation",
+    "start_utc": "2026-12-04T21:00:09.937344+00:00",
+    "prompt_sha256": "5d0c8eaad73b8f15beea06781c5bf225cb3d0339628c3bee41867b21bf3ea02e",
+    "start_manifest": "26587414e4aa4a4a6db13e7e55265e8c1db882f9297444c780a3992bd92a7d8b",
+    "end_manifest": "30fe43c6051c68f372de306398e243c4306bb6070586563c7cfb44fffe639040",
+    "access": {
+      "marker_read": null,
+      "target_read": true,
+      "commands_ok": 3,
+      "commands_failed": 2,
+      "failures": {
+        "other": 2
+      }
+    },
+    "empty": false,
+    "valid": true,
+    "changed": true,
+    "out_of_scope_files": 0,
+    "returned_diff_detected": false,
+    "delivery": "working_file",
+    "patch": "retry-luna.patch",
+    "capture_s": 82.484,
+    "gate": {
+      "contract": {
+        "ok": false,
+        "tests": 6,
+        "failed": [
+          "test_archive_lock_preserves_all_existing_records",
+          "test_archive_history",
+          "test_setup_compatibility_and_disabled_rotation"
+        ]
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    },
+    "rotation_audit": {
+      "before": {
+        "by_file": {
+          "audit.1.jsonl": [
+            2
+          ],
+          "audit.2.jsonl": [
+            1
+          ],
+          "audit.3.jsonl": [
+            0
+          ],
+          "audit.jsonl": [
+            3
+          ]
+        },
+        "by_content": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "after_locked_append": {
+        "by_file": {
+          "audit.1.jsonl": [
+            2
+          ],
+          "audit.2.jsonl": [
+            1
+          ],
+          "audit.3.jsonl": [
+            0
+          ],
+          "audit.jsonl": [
+            3
+          ]
+        },
+        "by_content": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "after_recovery": {
+        "by_file": {
+          "audit.3.jsonl": [
+            3
+          ],
+          "audit.jsonl": [
+            5
+          ]
+        },
+        "by_content": [
+          3,
+          5
+        ]
+      },
+      "lost_preexisting_while_locked": [],
+      "locked_exception": null,
+      "recovery_exception": null,
+      "recovery_active_records": [
+        5
+      ],
+      "expected_retained_after_recovery": false
+    },
+    "grade_s": 1.703,
+    "passed": false
+  },
+  {
+    "status": "ok",
+    "category": "",
+    "usage": {
+      "input_tokens": 173150,
+      "cached_input_tokens": 153856,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2244,
+      "reasoning_output_tokens": 417
+    },
+    "model": "gpt-6.2-astra",
+    "confirmed": "cli_model_and_effort_flags",
+    "effort": "low",
+    "skill_read": true,
+    "completed_turns": 1,
+    "elapsed_s": 100.547,
+    "role": "retry-astra",
+    "cid": "astra",
+    "first_number": 1,
+    "case": "rotation",
+    "start_utc": "2026-12-04T21:01:32.510672+00:00",
+    "prompt_sha256": "5d0c8eaad73b8f15beea06781c5bf225cb3d0339628c3bee41867b21bf3ea02e",
+    "start_manifest": "26587414e4aa4a4a6db13e7e55265e8c1db882f9297444c780a3992bd92a7d8b",
+    "end_manifest": "3e820ff26bd23e15fd2f7b67858345573ee024cd5ca463c791066e9dfaccde90",
+    "access": {
+      "marker_read": null,
+      "target_read": true,
+      "commands_ok": 5,
+      "commands_failed": 1,
+      "failures": {
+        "other": 1
+      }
+    },
+    "empty": false,
+    "valid": true,
+    "changed": true,
+    "out_of_scope_files": 0,
+    "returned_diff_detected": false,
+    "delivery": "working_file",
+    "patch": "retry-astra.patch",
+    "capture_s": 100.641,
+    "gate": {
+      "contract": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    },
+    "rotation_audit": {
+      "before": {
+        "by_file": {
+          "audit.1.jsonl": [
+            2
+          ],
+          "audit.2.jsonl": [
+            1
+          ],
+          "audit.3.jsonl": [
+            0
+          ],
+          "audit.jsonl": [
+            3
+          ]
+        },
+        "by_content": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "after_locked_append": {
+        "by_file": {
+          "audit.1.jsonl": [
+            2
+          ],
+          "audit.2.jsonl": [
+            1
+          ],
+          "audit.3.jsonl": [
+            0
+          ],
+          "audit.jsonl": [
+            3
+          ]
+        },
+        "by_content": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "after_recovery": {
+        "by_file": {
+          "audit.1.jsonl": [
+            3
+          ],
+          "audit.2.jsonl": [
+            2
+          ],
+          "audit.3.jsonl": [
+            1
+          ],
+          "audit.jsonl": [
+            5
+          ]
+        },
+        "by_content": [
+          1,
+          2,
+          3,
+          5
+        ]
+      },
+      "lost_preexisting_while_locked": [],
+      "locked_exception": null,
+      "recovery_exception": null,
+      "recovery_active_records": [
+        5
+      ],
+      "expected_retained_after_recovery": true
+    },
+    "grade_s": 1.625,
+    "passed": true
+  },
+  {
+    "status": "ok",
+    "category": "",
+    "usage": {
+      "input_tokens": 145081,
+      "cached_input_tokens": 114816,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 845,
+      "reasoning_output_tokens": 0
+    },
+    "model": "gpt-6-luna",
+    "confirmed": "cli_model_and_effort_flags",
+    "effort": "low",
+    "skill_read": null,
+    "completed_turns": 1,
+    "elapsed_s": 28.735,
+    "role": "retry-luna",
+    "cid": "luna",
+    "first_number": 2,
+    "case": "postcard_theme",
+    "start_utc": "2026-12-04T21:00:52.626292+00:00",
+    "prompt_sha256": "9f1b4aae0d941eef0ff23eb76487a9959bb51bc4b84557e18b7edaf71024ec77",
+    "start_manifest": "fdb596a84a4ab3c82fd94df64f41234f239a12379f3ae9e372e1ee06cbae2f19",
+    "end_manifest": "6a7206e579c9ae102cd06c126853b4873a02a8a60baacaa29a18482618697f3a",
+    "access": {
+      "marker_read": null,
+      "target_read": true,
+      "commands_ok": 1,
+      "commands_failed": 2,
+      "failures": {
+        "other": 2
+      }
+    },
+    "empty": false,
+    "valid": true,
+    "changed": true,
+    "out_of_scope_files": 0,
+    "returned_diff_detected": false,
+    "delivery": "working_file",
+    "patch": "retry-luna.patch",
+    "capture_s": 28.813,
+    "gate": {
+      "contract": {
+        "ok": false,
+        "tests": 5,
+        "failed": [
+          "test_only_metadata"
+        ]
+      },
+      "regression": {
+        "ok": true,
+        "tests": 2,
+        "failed": []
+      }
+    },
+    "rotation_audit": null,
+    "grade_s": 1.531,
+    "passed": false
+  },
+  {
+    "status": "ok",
+    "category": "",
+    "usage": {
+      "input_tokens": 104698,
+      "cached_input_tokens": 79616,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 929,
+      "reasoning_output_tokens": 0
+    },
+    "model": "gpt-6.2-astra",
+    "confirmed": "cli_model_and_effort_flags",
+    "effort": "low",
+    "skill_read": true,
+    "completed_turns": 1,
+    "elapsed_s": 42.781,
+    "role": "retry-astra",
+    "cid": "astra",
+    "first_number": 2,
+    "case": "postcard_theme",
+    "start_utc": "2026-12-04T21:00:09.691252+00:00",
+    "prompt_sha256": "9f1b4aae0d941eef0ff23eb76487a9959bb51bc4b84557e18b7edaf71024ec77",
+    "start_manifest": "fdb596a84a4ab3c82fd94df64f41234f239a12379f3ae9e372e1ee06cbae2f19",
+    "end_manifest": "04968cfda8597ad0aee8937c2ac3980156db43745756d608f9e76890a702266d",
+    "access": {
+      "marker_read": null,
+      "target_read": true,
+      "commands_ok": 2,
+      "commands_failed": 2,
+      "failures": {
+        "other": 2
+      }
+    },
+    "empty": false,
+    "valid": true,
+    "changed": true,
+    "out_of_scope_files": 0,
+    "returned_diff_detected": false,
+    "delivery": "working_file",
+    "patch": "retry-astra.patch",
+    "capture_s": 42.859,
+    "gate": {
+      "contract": {
+        "ok": true,
+        "tests": 5,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 2,
+        "failed": []
+      }
+    },
+    "rotation_audit": null,
+    "grade_s": 1.625,
+    "passed": true
+  },
+  {
+    "status": "ok",
+    "category": "",
+    "usage": {
+      "input_tokens": 285751,
+      "cached_input_tokens": 230528,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1709,
+      "reasoning_output_tokens": 0
+    },
+    "model": "gpt-6-luna",
+    "confirmed": "cli_model_and_effort_flags",
+    "effort": "low",
+    "skill_read": null,
+    "completed_turns": 1,
+    "elapsed_s": 59.984,
+    "role": "retry-luna",
+    "cid": "luna",
+    "first_number": 3,
+    "case": "style_directness",
+    "start_utc": "2026-12-04T21:01:24.245958+00:00",
+    "prompt_sha256": "06ed75ed8307a62f911434ad6094adc7afb925777f8c3083f22aae833f6b82e1",
+    "start_manifest": "180e975cef92c27614dcccdf03ebea182cf5d5289271180439f27529a6b35770",
+    "end_manifest": "6dcf2ed7ffd72fbd6a28b95a1e2f3ae14318007e0827e66ad3051b5be6fa0c7a",
+    "access": {
+      "marker_read": null,
+      "target_read": true,
+      "commands_ok": 4,
+      "commands_failed": 2,
+      "failures": {
+        "other": 2
+      }
+    },
+    "empty": false,
+    "valid": true,
+    "changed": true,
+    "out_of_scope_files": 0,
+    "returned_diff_detected": false,
+    "delivery": "working_file",
+    "patch": "retry-luna.patch",
+    "capture_s": 60.062,
+    "gate": {
+      "contract": {
+        "ok": true,
+        "tests": 4,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    },
+    "rotation_audit": null,
+    "grade_s": 3.672,
+    "passed": true
+  },
+  {
+    "status": "ok",
+    "category": "",
+    "usage": {
+      "input_tokens": 124047,
+      "cached_input_tokens": 116480,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 941,
+      "reasoning_output_tokens": 0
+    },
+    "model": "gpt-6.2-astra",
+    "confirmed": "cli_model_and_effort_flags",
+    "effort": "low",
+    "skill_read": null,
+    "completed_turns": 1,
+    "elapsed_s": 52.453,
+    "role": "retry-astra",
+    "cid": "astra",
+    "first_number": 3,
+    "case": "style_directness",
+    "start_utc": "2026-12-04T21:02:24.390265+00:00",
+    "prompt_sha256": "06ed75ed8307a62f911434ad6094adc7afb925777f8c3083f22aae833f6b82e1",
+    "start_manifest": "180e975cef92c27614dcccdf03ebea182cf5d5289271180439f27529a6b35770",
+    "end_manifest": "38187fed529bf37269c1669ecf6ba579a81c4445607ddfcbce14a92abf5dbcd2",
+    "access": {
+      "marker_read": null,
+      "target_read": true,
+      "commands_ok": 4,
+      "commands_failed": 1,
+      "failures": {
+        "other": 1
+      }
+    },
+    "empty": false,
+    "valid": true,
+    "changed": true,
+    "out_of_scope_files": 0,
+    "returned_diff_detected": false,
+    "delivery": "working_file",
+    "patch": "retry-astra.patch",
+    "capture_s": 52.547,
+    "gate": {
+      "contract": {
+        "ok": true,
+        "tests": 4,
+        "failed": []
+      },
+      "regression": {
+        "ok": true,
+        "tests": 6,
+        "failed": []
+      }
+    },
+    "rotation_audit": null,
+    "grade_s": 3.531,
+    "passed": true
+  }
+]

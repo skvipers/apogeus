@@ -1,0 +1,41 @@
+diff --git a/apogeus/personality.py b/apogeus/personality.py
+index 116b8a0..4f89eb2 100644
+--- a/apogeus/personality.py
++++ b/apogeus/personality.py
+@@ -18,6 +18,7 @@ KNOBS = {
+     "address": {"ты", "вы"},
+     "humor": {0, 1, 2, 3},
+     "verbosity": {0, 1, 2},
++    "directness": {0, 1, 2},
+     "initiative_per_day": range(0, 21),
+ }
+ 
+@@ -32,6 +33,11 @@ VERBOSITY_RULES = {
+     1: "Отвечай коротко; развёрнуто — только если тема сложная или просят.",
+     2: "Можно отвечать подробно, со структурой, если это помогает.",
+ }
++DIRECTNESS_RULES = {
++    0: "Давай обратную связь мягко и бережно.",
++    1: "Давай обратную связь прямо и тактично.",
++    2: "Сразу формулируй выводы и рекомендации.",
++}
+ 
+ 
+ class Personality:
+@@ -108,11 +114,15 @@ class Personality:
+ 
+     # --- системный промпт ---
+     def system_prompt(self, *, draft_style: dict | None = None) -> str:
+-        s = self.style() if draft_style is None else draft_style
++        s = self.style()
++        if draft_style is not None:
++            s.update(draft_style)
++        directness = s.get("directness", 1)
+         style_rules = "\n".join([
+             f"- Обращайся к владельцу на «{s['address']}».",
+             f"- Юмор: {HUMOR_RULES[s['humor']]}",
+             f"- Объём: {VERBOSITY_RULES[s['verbosity']]}",
++            f"- Прямота: {DIRECTNESS_RULES[directness]}",
+         ])
+         return "\n\n".join(filter(None, [
+             f"Твоё имя — {self.assistant_name}.",

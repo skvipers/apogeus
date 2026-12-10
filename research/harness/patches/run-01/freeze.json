@@ -1,0 +1,116 @@
+{
+  "inputs": {
+    "case_rotation.py": "e65fa7b3600fc5ef0081a6868d06bbea33f92f58d1c6d9800bde6e77e410d4ae",
+    "cases_extra.py": "f88db6e6941deff3180f1be3ab9e78ed06ee7e2a220784fad308c4c74ecbffd1",
+    "inference.py": "a040a6aee9eaab852dbb9c8dcfb15c596bc1f6b07795a9152a70b1658ca0346d",
+    "bench.py": "a2b81b40bc517872f2389812c655924c8e43fb0bc82381dca1849fddb6f7c4ba",
+    "protocol.md": "277755f77c30c6c33f012cfcd98771ff8b3773c68be0e157d31e046e1380eb4b"
+  },
+  "preflight": [
+    {
+      "case": "rotation",
+      "before": {
+        "contract": {
+          "ok": false,
+          "tests": 6,
+          "failed": [
+            "test_archive_history",
+            "test_archive_lock_preserves_all_existing_records",
+            "test_failed_log_does_not_repeat_network_and_recovers",
+            "test_setup_compatibility_and_disabled_rotation",
+            "test_shared_path_concurrent_writers",
+            "test_threshold_uses_existing_byte_size"
+          ]
+        },
+        "regression": {
+          "ok": true,
+          "tests": 6,
+          "failed": []
+        }
+      },
+      "historical_target_only": {
+        "contract": {
+          "ok": true,
+          "tests": 6,
+          "failed": []
+        },
+        "regression": {
+          "ok": true,
+          "tests": 6,
+          "failed": []
+        }
+      }
+    },
+    {
+      "case": "postcard_theme",
+      "before": {
+        "contract": {
+          "ok": false,
+          "tests": 5,
+          "failed": [
+            "test_body_length",
+            "test_explicit_and_default",
+            "test_help",
+            "test_literals",
+            "test_only_metadata"
+          ]
+        },
+        "regression": {
+          "ok": true,
+          "tests": 2,
+          "failed": []
+        }
+      },
+      "historical_target_only": {
+        "contract": {
+          "ok": true,
+          "tests": 5,
+          "failed": []
+        },
+        "regression": {
+          "ok": true,
+          "tests": 2,
+          "failed": []
+        }
+      }
+    },
+    {
+      "case": "style_directness",
+      "before": {
+        "contract": {
+          "ok": false,
+          "tests": 4,
+          "failed": [
+            "test_allowed_and_persisted",
+            "test_mixed_update_atomic",
+            "test_preview_inheritance",
+            "test_old_profile"
+          ]
+        },
+        "regression": {
+          "ok": true,
+          "tests": 6,
+          "failed": []
+        }
+      },
+      "historical_target_only": {
+        "contract": {
+          "ok": true,
+          "tests": 4,
+          "failed": []
+        },
+        "regression": {
+          "ok": true,
+          "tests": 6,
+          "failed": []
+        }
+      }
+    }
+  ],
+  "models": [
+    "luna",
+    "astra",
+    "neon"
+  ],
+  "timeout_s": 210
+}

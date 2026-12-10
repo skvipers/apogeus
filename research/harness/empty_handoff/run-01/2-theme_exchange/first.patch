@@ -1,0 +1,46 @@
+diff --git a/modules/system/appearance/module.py b/modules/system/appearance/module.py
+index 507144e..f9b8a45 100644
+--- a/modules/system/appearance/module.py
++++ b/modules/system/appearance/module.py
+@@ -3,6 +3,8 @@ import json
+ import re
+ from threading import Lock
+ 
++from apogeus.modsystem.responses import FileText
++
+ 
+ BUILTIN_THEMES = {
+     "Бумага": {
+@@ -92,15 +94,28 @@ def setup(api):
+     api.provide("appearance_themes", themes)
+     api.expose("appearance.save_preview", save_preview)
+ 
+-    @api.command("theme", "Темы приложения: /theme, /theme use Имя, /theme reset")
++    @api.command("theme", "Темы приложения: /theme, /theme use Имя, /theme reset, /theme export Имя, /theme import JSON")
+     def command(args):
++        raw_args = (args or "").strip()
+         result = None
+-        if args == "reset":
++        if raw_args == "reset":
+             result = themes("")
+-        elif args.startswith("use ") and args[4:].strip():
+-            result = themes(args[4:].strip())
++        elif raw_args.startswith("use ") and raw_args[4:].strip():
++            result = themes(raw_args[4:].strip())
+         if result is not None:
+             return "Тема: " + result["active"].get("name", "Стандартная")
++        if raw_args.startswith("export ") and raw_args[7:].strip():
++            name = raw_args[7:].strip()
++            spec = themes()["themes"].get(name)
++            if spec is None:
++                return f"Не знаю тему «{name}». Доступные: " + (", ".join(themes()["names"]) or "нет")
++            data = (json.dumps(spec, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
++            return FileText(f"Тема «{name}».", "theme.json", data)
++        if raw_args.startswith("import ") and raw_args[7:].strip():
++            saved = save_preview(raw_args[7:].strip())
++            if "error" in saved:
++                return "Не удалось импортировать тему: проверь JSON и поля темы."
++            return f"Импортирована тема «{saved['theme']['name']}»; она сохранена, но не включена."
+         current = themes()
+         return ("Текущая: " + current["active"].get("name", "Стандартная")
+                 + ". Сохранённые: " + (", ".join(current["names"]) or "пока нет"))

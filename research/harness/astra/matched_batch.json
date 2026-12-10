@@ -1,0 +1,40 @@
+[
+  {
+    "variant": "prose",
+    "model": "gpt-6.2-astra",
+    "effort": "low",
+    "prompt_utf8_sha256": "63f33ad6e689cac531d08339dfc0e075da4b0b4be702c47179c1b74935ac5698",
+    "response": "@use project_lookup d-814|Red Kite\nNONE\n@use note_find проверка сборки\n@use delivery_state 31\nNONE\n@use project_lookup dev-B|Boreal 7",
+    "elapsed_s": 5.609,
+    "usage": {
+      "totalTokens": 13051,
+      "inputTokens": 13004,
+      "cachedInputTokens": 0,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 47,
+      "reasoningOutputTokens": 0
+    },
+    "exact_lines": 6,
+    "line_count": 6,
+    "all_exact": true
+  },
+  {
+    "variant": "signature",
+    "model": "gpt-6.2-astra",
+    "effort": "low",
+    "prompt_utf8_sha256": "a1f18ebb6c98908358060a1ff63224b04ae6e81d50d4ed36edbe76b660fbe9bd",
+    "response": "@use project_lookup d-814|Red Kite\nNONE\n@use note_find проверка сборки\n@use delivery_state 31\nNONE\n@use project_lookup dev-B|Boreal 7",
+    "elapsed_s": 5.828,
+    "usage": {
+      "totalTokens": 13043,
+      "inputTokens": 12996,
+      "cachedInputTokens": 0,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 47,
+      "reasoningOutputTokens": 0
+    },
+    "exact_lines": 6,
+    "line_count": 6,
+    "all_exact": true
+  }
+]

@@ -1,0 +1,19 @@
+id = "reminders"
+name = "Напоминания"
+status = "active"
+tier = "installed"
+license = "MIT"
+allow_fork = true
+hypothesis = """
+Напоминания по датам, времени и расписаниям (ежедневно, по будням, еженедельно) с кнопкой
+«Отложить», учётом часового пояса и встроенным сторожем доставки.
+"""
+created = 2026-11-04
+
+[permissions]
+read = []
+write = ["data/modules/reminders"]
+network = []
+
+[contracts]
+provides = ["calendar_view.reminders"]

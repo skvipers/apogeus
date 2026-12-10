@@ -1,0 +1,7 @@
+# Rebasing a patch onto fresh prod (improve._rebase_to_prod): parallel patches append to the end of the same
+# files — merge=union keeps both additions instead of conflicting (regression: #14 rebuild over two lines).
+# Code (.py) must not use union: it merges line-by-line and drops identical lines, breaking classes. For code,
+# improve.py uses resolve_both_added: only inserts at the same spot where the base was empty.
+CLAUDE.md merge=union
+CHANGELOG.md merge=union
+docs/*.md merge=union

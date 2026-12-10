@@ -1,0 +1,149 @@
+{
+  "stable": {
+    "baseline_input_bytes": [
+      3817,
+      7656,
+      11578,
+      15504
+    ],
+    "compact_input_bytes": [
+      3817,
+      7656,
+      8006,
+      8360
+    ],
+    "baseline_total": 38555,
+    "compact_total": 27839,
+    "reduction_pct": 27.79,
+    "executions_each": 3,
+    "trace_rows_each": 3,
+    "replacements": 2,
+    "reconstructed_inputs": 4
+  },
+  "unique": {
+    "baseline_input_bytes": [
+      3817,
+      7656,
+      11286,
+      14922
+    ],
+    "compact_input_bytes": [
+      3817,
+      7656,
+      11286,
+      14922
+    ],
+    "baseline_total": 37681,
+    "compact_total": 37681,
+    "reduction_pct": 0.0,
+    "executions_each": 3,
+    "trace_rows_each": 3,
+    "replacements": 0,
+    "reconstructed_inputs": 4
+  },
+  "changed": {
+    "baseline_input_bytes": [
+      3817,
+      7656,
+      11578,
+      15504
+    ],
+    "compact_input_bytes": [
+      3817,
+      7656,
+      11578,
+      15504
+    ],
+    "baseline_total": 38555,
+    "compact_total": 38555,
+    "reduction_pct": 0.0,
+    "executions_each": 3,
+    "trace_rows_each": 3,
+    "replacements": 0,
+    "reconstructed_inputs": 4
+  },
+  "mixed": {
+    "baseline_input_bytes": [
+      3817,
+      11293,
+      19144,
+      26999
+    ],
+    "compact_input_bytes": [
+      3817,
+      11293,
+      15572,
+      16283
+    ],
+    "baseline_total": 61253,
+    "compact_total": 46965,
+    "reduction_pct": 23.33,
+    "executions_each": 6,
+    "trace_rows_each": 6,
+    "replacements": 3,
+    "reconstructed_inputs": 4
+  },
+  "short": {
+    "baseline_input_bytes": [
+      3817,
+      4052,
+      4370,
+      4692
+    ],
+    "compact_input_bytes": [
+      3817,
+      4052,
+      4370,
+      4692
+    ],
+    "baseline_total": 16931,
+    "compact_total": 16931,
+    "reduction_pct": 0.0,
+    "executions_each": 3,
+    "trace_rows_each": 3,
+    "replacements": 0,
+    "reconstructed_inputs": 4
+  },
+  "truncated": {
+    "baseline_input_bytes": [
+      3817,
+      16099,
+      28464,
+      40833
+    ],
+    "compact_input_bytes": [
+      3817,
+      16099,
+      28464,
+      40833
+    ],
+    "baseline_total": 89213,
+    "compact_total": 89213,
+    "reduction_pct": 0.0,
+    "executions_each": 3,
+    "trace_rows_each": 3,
+    "replacements": 0,
+    "reconstructed_inputs": 4
+  },
+  "error": {
+    "baseline_input_bytes": [
+      3817,
+      7657,
+      11580,
+      15507
+    ],
+    "compact_input_bytes": [
+      3817,
+      7657,
+      11580,
+      15507
+    ],
+    "baseline_total": 38561,
+    "compact_total": 38561,
+    "reduction_pct": 0.0,
+    "executions_each": 3,
+    "trace_rows_each": 3,
+    "replacements": 0,
+    "reconstructed_inputs": 4
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "server": "1.5.14",
+  "state": [
+    {
+      "method": "session/new",
+      "selected": {
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      }
+    },
+    {
+      "method": "session/set_config_option",
+      "selected": {
+        "model": "gemini-4-neon",
+        "thought_level": "high"
+      }
+    },
+    {
+      "method": "session/set_config_option",
+      "selected": {
+        "model": "gemini-4-neon",
+        "thought_level": "low"
+      }
+    }
+  ],
+  "usage": {
+    "inputTokens": 9013,
+    "outputTokens": 30,
+    "cachedReadTokens": 0,
+    "cachedWriteTokens": 0,
+    "thoughtTokens": 28,
+    "totalTokens": 9043
+  },
+  "output": "READY",
+  "model": "gemini-4-neon",
+  "provider": "antigravity",
+  "connection": "neon",
+  "elapsed_s": 4.906,
+  "cost_usd": null
+}

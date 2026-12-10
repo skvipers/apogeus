@@ -1,0 +1,25 @@
+{
+  "requested": {
+    "thinking_level": "low"
+  },
+  "evidence": [
+    {
+      "method": "session/new",
+      "config_id": null,
+      "model": "gemini-4-neon",
+      "thought_level": "high"
+    },
+    {
+      "method": "session/set_config_option",
+      "config_id": "model",
+      "model": "gemini-4-neon",
+      "thought_level": "high"
+    }
+  ],
+  "agent": {
+    "name": "Antigravity ACP Server",
+    "version": "1.5.14"
+  },
+  "error": "ACP error",
+  "elapsed_s": 2.531
+}
