@@ -11,10 +11,17 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
+from ..modsystem.manifest import Manifest
+
 SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 REQUEST_ID = re.compile(r"[0-9a-f]{32}\Z")
 MAX_BUNDLE = 32 * 1024 * 1024
 MAX_MANIFEST = 32 * 1024
+PROTECTED_CORE_FILES = frozenset({"tools/supervisor.py", "tools/deploy.py"})
+
+
+class ProtectedEditError(ValueError):
+    """A submitted change crosses the release edit policy."""
 
 
 def transfer_git(repo: Path, *args, data: bytes | None = None) -> bytes:
@@ -37,6 +44,67 @@ def transfer_git(repo: Path, *args, data: bytes | None = None) -> bytes:
 def sha(repo: Path, ref: str) -> str:
     return transfer_git(repo, "rev-parse", "--verify", "--end-of-options",
                         ref + "^{commit}").decode("ascii").strip()
+
+
+def protected_edit_violations(repo: Path, changed_files: list[str]) -> list[str]:
+    """Check release paths, including both names of a rename and deleted manifests."""
+    violations = []
+    seen_modules = set()
+    paths = {path.replace("\\", "/").casefold() for path in changed_files}
+    for rel in sorted(paths):
+        if rel in PROTECTED_CORE_FILES:
+            violations.append(f"защищённый файл ядра «{rel}» нельзя изменять")
+            continue
+        parts = rel.split("/")
+        if len(parts) < 2 or parts[0] != "modules":
+            continue
+        if parts[1] in ("system", "installed"):
+            tier = parts[1]
+            mid = parts[2] if len(parts) > 2 else tier
+            key = tuple(parts[:3])
+        else:
+            mid = parts[1]
+            key = tuple(parts[:2])
+            if key in seen_modules:
+                continue
+            manifest = repo / "modules" / mid / "module.toml"
+            if f"modules/{mid}/module.toml" in paths:
+                # The old name remains in the diff even when the candidate removed the manifest.
+                tier = None
+            elif manifest.is_file():
+                try:
+                    ordinary(repo / "modules", directory=True)
+                    ordinary(manifest.parent, directory=True)
+                    ordinary(manifest)
+                    tier = Manifest.load(manifest, origin="release").tier
+                except ValueError:
+                    # A link or malformed manifest cannot make a release module editable.
+                    tier = None
+            else:
+                continue
+        if key in seen_modules:
+            continue
+        seen_modules.add(key)
+        if tier == "system":
+            violations.append(f"системный модуль «{mid}» нельзя изменять")
+        elif tier == "installed":
+            violations.append(f"подключаемый модуль «{mid}» нельзя менять напрямую "
+                              f"(сначала переведите в самописный: /modules fork {mid})")
+        else:
+            violations.append(f"защищённый релизный модуль «{mid}» нельзя изменять")
+    return violations
+
+
+def patch_edit_violations(worktree: Path, base: str, candidate: str) -> list[str]:
+    paths = transfer_git(worktree, "diff", "--no-ext-diff", "--no-textconv", "--no-renames",
+                         "--ignore-submodules=none", "--name-only", "-z", base, candidate, "--")
+    return protected_edit_violations(worktree, os.fsdecode(paths).split("\0"))
+
+
+def check_patch_policy(worktree: Path, base: str, candidate: str):
+    errors = patch_edit_violations(worktree, base, candidate)
+    if errors:
+        raise ProtectedEditError("; ".join(errors))
 
 
 def validate_manifest(raw, request_id: str) -> dict:
@@ -157,18 +225,20 @@ def prepare(repo: Path, prod: str, worktree: Path, request: dict, bundle: Path) 
     transfer_git(repo, "bundle", "verify", str(bundle))
     transfer_git(repo, "fetch", "--no-tags", "--no-write-fetch-head", "--", str(bundle), "HEAD")
     transfer_git(repo, "merge-base", "--is-ancestor", base, commit)
-    patch = transfer_git(repo, "diff", "--binary", "--no-ext-diff", "--no-textconv", base, commit)
-    if not patch:
-        raise ValueError("изменений между base и commit нет")
     worktree.parent.mkdir(parents=True, exist_ok=True)
     transfer_git(repo, "worktree", "add", "--detach", str(worktree), prod_sha)
     try:
+        check_patch_policy(worktree, base, commit)
+        patch = transfer_git(repo, "diff", "--binary", "--no-ext-diff", "--no-textconv", base, commit)
+        if not patch:
+            raise ValueError("изменений между base и commit нет")
         transfer_git(worktree, "apply", "--index", "--3way", "-", data=patch)
         if not transfer_git(worktree, "diff", "--cached", "--stat"):
             raise ValueError("этот патч уже есть в рабочем релизе")
         transfer_git(worktree, "-c", "user.name=APOGEUS intake", "-c", "user.email=apogeus@localhost",
                      "commit", "--no-gpg-sign", "-qm", f"Внешний патч {commit}")
         candidate = sha(worktree, "HEAD")
+        check_patch_policy(worktree, prod_sha, candidate)
         changes = transfer_git(worktree, "diff", "--stat", "--no-ext-diff", prod_sha, candidate)
         return prod_sha, candidate, changes.decode("utf-8", "replace")
     except Exception:

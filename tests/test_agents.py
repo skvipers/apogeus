@@ -1,15 +1,105 @@
 """Агенты и скиллы — без запуска Claude Code (run_fn подменяется)."""
 import json
+import os
 import shutil
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from apogeus.selfdev.agents import AgentError, parse_front
+from apogeus.selfdev import agents
+from apogeus.selfdev.agents import AgentError, collect_out, parse_front
 from apogeus.app import App
 from apogeus.llm.providers import EchoProvider
 from test_improve import quiet_home
+
+
+def directory_link(link, target):
+    if os.name == "nt":
+        import _winapi
+
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        link.symlink_to(target, target_is_directory=True)
+
+
+class AgentOutputTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.run = self.root / "agent" / "run"
+        self.out = self.run / "out"
+        self.out.mkdir(parents=True)
+
+    def test_allowed_files_order_and_limits(self):
+        (self.out / "00.md").mkdir()
+        (self.out / "00.md" / "nested.txt").write_bytes(b"x")
+        for name, data in [("01.txt", b"12345"), ("02.exe", b"x"), ("03.MD", b""),
+                           ("04.txt", b"1234"), ("05.txt", b"x")]:
+            (self.out / name).write_bytes(data)
+        with mock.patch.object(agents, "OUT_MAX_BYTES", 4), mock.patch.object(agents, "OUT_MAX_FILES", 2):
+            self.assertEqual(collect_out(self.out), [("03.MD", b""), ("04.txt", b"1234")])
+
+    def test_hardlinked_file(self):
+        sample = self.root / "sample"
+        sample.write_bytes(b"sample")
+        (self.out / "alias.txt").hardlink_to(sample)
+        (self.out / "report.txt").write_bytes(b"report")
+        self.assertEqual(collect_out(self.out), [("report.txt", b"report")])
+
+    def test_symbolic_file_links(self):
+        sample = self.root / "sample"
+        sample.write_bytes(b"sample")
+        try:
+            (self.out / "alias.txt").symlink_to(sample)
+        except OSError as exc:
+            if getattr(exc, "winerror", None) == 1314:
+                self.skipTest("File symlinks require Windows Developer Mode or the symlink privilege")
+            raise
+        (self.out / "dangling.md").symlink_to(self.root / "missing")
+        self.assertEqual(collect_out(self.out), [])
+
+    def test_directory_links_at_each_level(self):
+        (self.out / "report.txt").write_bytes(b"report")
+        for original in (self.out, self.run, self.run.parent):
+            with self.subTest(level=original.name):
+                real = original.with_name(original.name + "-real")
+                original.rename(real)
+                directory_link(original, real)
+                try:
+                    self.assertEqual(collect_out(self.out, root=self.root), [])
+                finally:
+                    if os.name == "nt":
+                        original.rmdir()  # Remove only the junction.
+                    else:
+                        original.unlink()
+                    real.rename(original)
+
+    def test_collection_keeps_the_directory_open_between_listing_and_reading(self):
+        (self.out / "report.txt").write_bytes(b"first")
+        replacement = self.run / "replacement"
+        replacement.mkdir()
+        (replacement / "report.txt").write_bytes(b"second")
+        original_open = agents._open_output
+        attempted = []
+
+        def open_entry(path, parent_fd, *, directory):
+            if not directory:
+                attempted.append(path.name)
+                try:
+                    self.out.rename(self.run / "previous")
+                except PermissionError:
+                    if os.name != "nt":
+                        raise
+                else:
+                    replacement.rename(self.out)
+            return original_open(path, parent_fd, directory=directory)
+
+        with mock.patch.object(agents, "_open_output", side_effect=open_entry):
+            self.assertEqual(collect_out(self.out), [("report.txt", b"first")])
+        self.assertEqual(attempted, ["report.txt"])
 
 
 class AgentsBase(unittest.TestCase):
@@ -397,6 +487,36 @@ class StandardsTests(AgentsBase):
         time.sleep(1.1)  # Run directories use second-level timestamps
         wd2 = self.ag.prepare_workdir(a)
         self.assertTrue((wd2 / "prev" / "page.html").exists())
+
+    def test_previous_and_inbox_read_ordinary_output_with_their_own_limits(self):
+        researcher = self.ag.get("researcher")
+        out = self.ag.prepare_workdir(researcher) / "out"
+        (out / "assets" / "empty").mkdir(parents=True)
+        (out / "assets" / "icon.bin").write_bytes(b"asset")
+        (out / "01.txt").write_bytes(b"old")
+        os.utime(out / "01.txt", (1, 1))
+        (out / "02.md").write_bytes(b"report")
+        (out / "03.txt").write_bytes(b"x")
+        fixtures = self.home / "fixtures"
+        fixtures.mkdir()
+        (fixtures / "sample").write_bytes(b"sample")
+        (out / "00.txt").hardlink_to(fixtures / "sample")
+        directory_link(out / "linked", fixtures)
+        _, files, _ = self.ag._finalize_agent_result("done", out.parent)
+        self.assertEqual(files, [("01.txt", b"old"), ("02.md", b"report"), ("03.txt", b"x")])
+
+        prev = self.ag.prepare_workdir(researcher) / "prev"
+        self.assertEqual((prev / "assets" / "icon.bin").read_bytes(), b"asset")
+        self.assertTrue((prev / "assets" / "empty").is_dir())
+        self.assertEqual((prev / "01.txt").read_bytes(), b"old")
+        self.assertFalse((prev / "linked").exists())
+        self.assertFalse((prev / "00.txt").exists())
+
+        with mock.patch.object(agents, "INBOX_MAX_BYTES", 6):
+            wd = self.ag.prepare_workdir(self.ag.get("designer"))
+        inbox = wd / "inbox" / "researcher"
+        self.assertEqual([p.name for p in inbox.iterdir()], ["02.md"])
+        self.assertEqual((inbox / "02.md").read_bytes(), b"report")
 
 
 class PickTests(AgentsBase):

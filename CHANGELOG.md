@@ -1,5 +1,10 @@
 # Apogeus Changelog
 
+## 0.8.160-beta.2 — 2026-12-10
+
+- Apply the same protected-file checks to external patches and local improvements, including external candidates queued before the update.
+- Collect agent attachments and copy previous outputs from regular files inside the agent workspace. Skip linked files and directories.
+
 ## 0.8.160 - 2026-12-08
 
 - Promote Nano Brain to an active system module and preserve its existing instance data.

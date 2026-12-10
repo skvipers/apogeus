@@ -26,12 +26,11 @@ from pathlib import Path
 from uuid import uuid4
 
 from . import devsight, external_changes
+from .external_changes import protected_edit_violations  # Public policy helper for existing callers
 from ..runtime.childenv import child_env
 from ..runtime.harness import FAILURE_RU, append_jsonl, classify_dev_failure
 from ..llm.coderunner import CodeRouter
-from ..modsystem.modcheck import check_module_boundaries
 from ..llm.models import QuotaExceeded
-from ..modsystem import Manifest, ManifestError
 from ..runtime.proc import kill_tree
 from ..llm.providers import find_claude
 from .test_runner import ProjectTestRunner
@@ -198,56 +197,6 @@ def newest_mtime(root: Path) -> float:
 
 
 DEPLOY_TIMEOUT = 900
-
-
-PROTECTED_CORE_FILES = frozenset({"tools/supervisor.py", "tools/deploy.py"})
-
-
-def protected_edit_violations(repo: Path, changed_files: list[str]) -> list[str]:
-    """Проверка патча на правку защищённых файлов (сторож/выкатка и system/installed модули)."""
-    violations: list[str] = []
-    seen_mods: set[str] = set()
-    for raw in changed_files:
-        rel = raw.replace("\\", "/").strip()
-        if not rel:
-            continue
-        if rel in PROTECTED_CORE_FILES:
-            violations.append(f"защищённый файл ядра «{rel}» нельзя изменять через /improve")
-            continue
-        parts = rel.split("/")
-        if len(parts) >= 2 and parts[0] == "modules":
-            if len(parts) >= 3 and parts[1] in ("system", "installed"):
-                mid = parts[2]
-                key = "/".join(parts[:3])
-                if key not in seen_mods:
-                    seen_mods.add(key)
-                    if parts[1] == "system":
-                        violations.append(f"системный модуль «{mid}» нельзя изменять через /improve")
-                    else:
-                        violations.append(f"подключаемый модуль «{mid}» нельзя менять в релизном дереве")
-                continue
-            mid = parts[1]
-            mf = repo / "modules" / mid / "module.toml"
-            if mid in seen_mods:
-                continue
-            seen_mods.add(mid)
-            if not mf.is_file():
-                continue
-            try:
-                m = Manifest.load(mf, origin="release")
-            except ManifestError:
-                continue
-            if m.tier == "system":
-                violations.append(f"системный модуль «{mid}» нельзя изменять через /improve")
-            elif m.tier == "installed":
-                violations.append(
-                    f"подключаемый модуль «{mid}» нельзя менять напрямую "
-                    f"(сначала переведите в самописный: /modules fork {mid})"
-                )
-            elif m.tier == "custom":
-                ast_errs = check_module_boundaries(mf.parent, "custom")
-                violations.extend(f"модуль «{mid}»: {e}" for e in ast_errs[:5])
-    return violations
 
 
 def git(repo: Path, *args, timeout=120, check=True) -> str:
@@ -574,7 +523,8 @@ class Improver:
             try:
                 action(p)
             except Exception as error:
-                self._external_result(p, failure_phase, status="failed", error=str(error)[:450])
+                phase = "failed" if isinstance(error, external_changes.ProtectedEditError) else failure_phase
+                self._external_result(p, phase, status="failed", error=str(error)[:450])
                 self._record_notice(pid, f"Внешний патч №{pid}: {str(error)[:350]}. /proposal {pid}")
             finally:
                 with self._queue_lock:
@@ -620,7 +570,7 @@ class Improver:
         if problem := self.project_tests.problem():
             return f"Тесты недоступны: {problem}."
         self._start_external(p, self._verify_external, "awaiting_tests")
-        return f"Запустил тесты внешнего патча №{pid}. Выкатка требует /ship {pid}."
+        return f"Запустил проверку внешнего патча №{pid}. Выкатка требует /ship {pid}."
 
     @serialized
     def drop_external(self, pid: int) -> str:
@@ -636,6 +586,7 @@ class Improver:
         if (external_changes.sha(wt, "HEAD") != p["candidate_sha"]
                 or external_changes.transfer_git(wt, "status", "--porcelain")):
             raise ValueError("рабочая копия отличается от зафиксированного кандидата")
+        external_changes.check_patch_policy(wt, p["base_sha"], p["candidate_sha"])
 
     def _verify_external(self, p: dict):
         self._check_external_tree(p)
@@ -763,8 +714,7 @@ class Improver:
                 "commit", "-qm", f"improve p{pid}: незакоммиченные правки агента")
         commits = git(wt, "log", "--oneline", f"{base}..HEAD")
         stat = git(wt, "diff", "--stat", f"{base}..HEAD")
-        changed_files = git(wt, "diff", "--no-renames", "--name-only", "-z", f"{base}..HEAD").split("\0")
-        policy_errors = protected_edit_violations(wt, changed_files)
+        policy_errors = external_changes.patch_edit_violations(wt, base, "HEAD")
         runner_failed_early = bool(data.get("is_error")) and not commits
         if runner_failed_early:
             test_code, test_output = None, ""
@@ -994,11 +944,11 @@ class Improver:
         if build is not None and (p.get("build") != build or self.worktree_head(pid) != build):
             return f"Патч №{pid} изменился после показа кнопок — выкатка отменена. /diff {pid}, затем /ship {pid}."
         if p.get("external"):
-            if not self._external_current(p):
-                self._requeue_external(p)
-                return f"Рабочий тег изменился. Перенесу №{pid}, затем нужны новая проверка и подтверждение."
             try:
                 self._check_external_tree(p)
+            except external_changes.ProtectedEditError as error:
+                self._external_result(p, "failed", status="failed", error=str(error)[:450], ship_queued=None)
+                return f"Выкатка №{pid} отклонена: {str(error)[:350]}."
             except (ValueError, OSError):
                 self._requeue_external(p)
                 return f"Подготовленная копия №{pid} изменилась. Соберу новый кандидат из исходной заявки."
@@ -1012,7 +962,11 @@ class Improver:
             # Queue instead of asking to retry: rejections got lost in chat and ready patches stayed unshipped (#14)
             self.proposals.update(pid, ship_queued=build or True)
             return f"Идёт выкатка или испытательный срок prod; выкачу №{pid} сам сразу после."
-        if self.prod_tag() != p["base"]:
+        if p.get("external"):
+            if not self._external_current(p):
+                self._requeue_external(p)
+                return f"Рабочий тег изменился. Перенесу №{pid}, затем нужны новая проверка и подтверждение."
+        elif self.prod_tag() != p["base"]:
             if not (Path(p.get("worktree") or "") / ".git").exists():
                 return (f"№{pid} собрано от {p['base']}, а в prod {self.prod_tag()}: рабочей копии патча нет. "
                         f"Пересобери: /improve {pid}")

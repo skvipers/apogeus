@@ -9,7 +9,7 @@ from unittest.mock import Mock
 from apogeus.app import App
 from apogeus.config import Config
 from apogeus.selfdev.coordination import Workspace, scope
-from apogeus.selfdev.external_changes import publish, transfer_git
+from apogeus.selfdev.external_changes import publish, sha, transfer_git
 from apogeus.selfdev.improve import Improver, Proposals
 from apogeus.llm.providers import EchoProvider
 from tests.test_folders import quiet_home
@@ -49,6 +49,16 @@ class ExternalPatchTests(unittest.TestCase):
         self.repo.mkdir()
         transfer_git(self.repo, "init", "-q")
         (self.repo / "shared.txt").write_text("first\n", encoding="utf-8")
+        fixtures = {
+            "tools/deploy.py": "# deployment fixture\n",
+            "modules/installed/addon/module.py": "# module fixture\n",
+            "modules/legacy/module.toml": 'id = "legacy"\nname = "Legacy"\nstatus = "active"\n'
+                                          'tier = "system"\nhypothesis = "fixture"\ncreated = "2024-01-01"\n',
+        }
+        for path, contents in fixtures.items():
+            target = self.repo / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(contents, encoding="utf-8")
         self.commit(self.repo, "base")
         transfer_git(self.repo, "tag", "v1")
         self.agent = self.root / "agent"
@@ -144,6 +154,50 @@ class ExternalPatchTests(unittest.TestCase):
         self.assertTrue((self.inbox / request["id"] / "change.bundle").exists())
         self.assertEqual((self.repo / "shared.txt").read_text(encoding="utf-8"), "production\n")
         self.improver._run_tests.assert_not_called()
+
+    def test_prepare_blocks_protected_rename_endpoints_and_module_changes(self):
+        (self.agent / "tools/deploy.py").rename(self.agent / "notes.txt")
+        (self.agent / "shared.txt").rename(self.agent / "tools/SUPERVISOR.PY")
+        (self.agent / "modules/installed/addon/module.py").unlink()
+        system = self.agent / "modules/System/core"
+        system.mkdir(parents=True)
+        (system / "module.py").write_text("# fixture\n", encoding="utf-8")
+        self.commit(self.agent, "sample changes")
+        request = self.submit()
+        self.improver.pump()
+        self.wait_worker()
+        proposal = self.proposals.get(1)
+        self.assertEqual((proposal["status"], proposal["external_phase"]), ("failed", "failed"))
+        for name in ("tools/deploy.py", "tools/supervisor.py", "addon", "core"):
+            self.assertIn(name, proposal["error"])
+        self.assertFalse(any(self.improver.worktrees.iterdir()))
+        receipt = json.loads((self.inbox / request["id"] / "receipt.json").read_text(encoding="utf-8"))
+        self.assertEqual(receipt["state"], "failed")
+        self.assertTrue((self.inbox / request["id"] / "change.bundle").is_file())
+        self.assertEqual(sha(self.repo, "HEAD"), sha(self.repo, "v1"))
+        self.improver._run_tests.assert_not_called()
+        self.improver._tag_and_deploy.assert_not_called()
+
+    def test_stored_candidates_rechecked_before_tests_and_ship(self):
+        (self.agent / "modules/legacy/module.toml").rename(self.agent / "legacy.txt")
+        self.commit(self.agent, "remove legacy manifest")
+        request = self.submit()
+        self.improver.collect_external()
+        for phase in ("awaiting_tests", "ready"):
+            with self.subTest(phase=phase):
+                self.proposals.update(1, external_phase=phase, status="new" if phase == "awaiting_tests" else "ready",
+                                      worktree=str(self.agent), base="v1", base_sha=request["base"],
+                                      candidate_sha=request["commit"], build=request["commit"][:8])
+                if phase == "awaiting_tests":
+                    self.improver.verify_external(1)
+                    self.wait_worker()
+                else:
+                    self.assertIn("legacy", self.improver.ship(1, request["commit"][:8]))
+                proposal = self.proposals.get(1)
+                self.assertEqual((proposal["status"], proposal["external_phase"]), ("failed", "failed"))
+                self.assertIn("legacy", proposal["error"])
+                self.improver._run_tests.assert_not_called()
+                self.improver._tag_and_deploy.assert_not_called()
 
     def test_uncommitted_agent_changes_are_not_published(self):
         (self.agent / "shared.txt").write_text("uncommitted\n", encoding="utf-8")

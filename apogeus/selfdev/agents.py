@@ -17,10 +17,12 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import threading
 import time
 import tempfile
+from contextlib import ExitStack, closing, contextmanager
 from pathlib import Path
 from .project_templates import SkillCatalog, TemplateError, parse_front, publish_new_directory, skill_index
 
@@ -471,13 +473,16 @@ class Agents:
 
     def prepare_workdir(self, a: dict) -> Path:
         base = self.work / a["name"]
-        last = max((d for d in base.iterdir() if d.is_dir()), default=None) if base.is_dir() else None
-        base.mkdir(parents=True, exist_ok=True)
+        for folder in (self.work, base):
+            folder.mkdir(parents=True, exist_ok=True)
+            if not _plain_directory(folder):
+                raise AgentError("Рабочий каталог агента должен быть обычной папкой.")
+        last = max((d for d in base.iterdir() if _plain_directory(d)), default=None)
         wd = Path(tempfile.mkdtemp(prefix=dt.datetime.now().strftime("%Y%m%d-%H%M%S-%f-"), dir=base))
         (wd / "out").mkdir(parents=True, exist_ok=True)
         # Previous output goes into prev/: needed for follow-up edits ('fix what you made')
-        if last is not None and last != wd and (last / "out").is_dir() and any((last / "out").iterdir()):
-            shutil.copytree(last / "out", wd / "prev", dirs_exist_ok=True)
+        if last is not None:
+            _copy_previous_output(self.work, last / "out", wd / "prev")
         refs = []
         for s in dict.fromkeys(a["skills"] + ["apogeus-output"]):
             ref = self.skill_catalog.resolve(s)
@@ -498,24 +503,23 @@ class Agents:
         """Свежие итоги других агентов — в ./inbox/<агент>/: «передам отчёт финансисту» без переписывания в задачу."""
         left, now = INBOX_MAX_BYTES, time.time()
         for other in sorted(self.work.iterdir()) if self.work.is_dir() else []:
-            if not other.is_dir() or other.name == a["name"]:
+            if not _plain_directory(other) or other.name == a["name"]:
                 continue
-            runs = sorted((d for d in other.iterdir() if d.is_dir() and (d / "out").is_dir()), reverse=True)
+            runs = sorted((d for d in other.iterdir() if _plain_directory(d) and _plain_directory(d / "out")), reverse=True)
             for run in runs[:3]:
-                for f in sorted((run / "out").iterdir()):
-                    try:
-                        st = f.stat()
-                    except OSError:
-                        continue  # File vanished between listing and read — simply omit from inbox
-                    if not f.is_file() or f.suffix.lower() not in OUT_EXT or now - st.st_mtime > INBOX_MAX_AGE_S \
-                            or st.st_size > left:
+                for name, info, stream in _output_entries(self.work, run / "out"):
+                    if now - info.st_mtime > INBOX_MAX_AGE_S:
                         continue
-                    dest = wd / "inbox" / other.name / f.name
+                    dest = wd / "inbox" / other.name / name
                     if dest.exists():
                         continue  # A newer run already wrote a file with this name
+                    data = _read_output(stream, info, left)
+                    if data is None:
+                        continue
                     dest.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(f, dest)
-                    left -= st.st_size
+                    dest.write_bytes(data)
+                    _copy_output_metadata(info, dest)
+                    left -= len(data)
 
     def set_agent_model(self, name: str, *, provider: str | None = None, model: str | None = None) -> dict:
         """Обновить привязку провайдера/модели для конкретного агента ('' = наследовать роль agents)."""
@@ -628,7 +632,7 @@ class Agents:
         m = re.search(r"ИТОГ:\s*(.+)", result, re.DOTALL)
         body = result[:m.start()].strip() if m else result
         text = (m.group(1).strip() + ("\n\n" + body if body else "")) if m else result
-        return text[:3500], collect_out(wd / "out"), round(float(cost or 0), 3)
+        return text[:3500], collect_out(wd / "out", root=self.work), round(float(cost or 0), 3)
 
     def _run_agent(self, a: dict, task: str) -> tuple[str, list[tuple[str, bytes]], float]:
         """Запуск агента через роль `agents` (или явный provider агента) с fallback при rate limit."""
@@ -911,11 +915,143 @@ def copy_project(src: Path, dest: Path):
             shutil.copy2(f, dest / rel / n)
 
 
-def collect_out(out: Path) -> list[tuple[str, bytes]]:
+def _is_reparse(info: os.stat_result) -> bool:
+    return bool(getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def _plain_directory(path: Path) -> bool:
+    try:
+        info = path.lstat()
+    except OSError:
+        return False
+    return stat.S_ISDIR(info.st_mode) and not _is_reparse(info)
+
+
+@contextmanager
+def _open_output(path: Path, parent_fd: int | None, *, directory: bool):
+    if os.name == "nt":
+        import _winapi
+        import msvcrt
+
+        # Open the reparse point itself. Sharing only for reads pins each checked
+        # directory in place while its children are opened by their Windows paths.
+        open_reparse_point, backup_semantics, share_read = 0x00200000, 0x02000000, 1
+        flags = open_reparse_point | (backup_semantics if directory else 0)
+        handle = _winapi.CreateFile(str(path), _winapi.GENERIC_READ, share_read, 0, _winapi.OPEN_EXISTING, flags, 0)
+        try:
+            fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+        except OSError:
+            _winapi.CloseHandle(handle)
+            raise
+    else:
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+        fd = os.open(path if parent_fd is None else path.name, flags | (os.O_DIRECTORY if directory else 0),
+                     dir_fd=parent_fd)
+    try:
+        info = os.fstat(fd)
+        valid = stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+        if not valid or _is_reparse(info):
+            raise OSError("Unsafe agent output entry")
+        yield fd, info
+    finally:
+        os.close(fd)
+
+
+def _walk_output(folder: Path, folder_fd: int, relative: Path, recursive: bool):
+    with os.scandir(folder if os.name == "nt" else folder_fd) as entries:
+        ordered = sorted(entries, key=lambda entry: Path(entry.name))
+    for entry in ordered:
+        name = Path(entry.name)
+        if os.name == "nt":
+            reserved = os.path.isreserved(entry.name) if hasattr(os.path, "isreserved") else name.is_reserved()
+            if reserved or entry.name.endswith((" ", ".")) or ":" in entry.name:
+                continue
+        if not recursive and name.suffix.lower() not in OUT_EXT:
+            continue
+        try:
+            directory = entry.is_dir(follow_symlinks=False)
+            if directory:
+                if not recursive:
+                    continue
+            elif not entry.is_file(follow_symlinks=False):
+                continue
+            child, rel = folder / name, relative / name
+            with _open_output(child, folder_fd, directory=directory) as (fd, info):
+                if directory:
+                    yield rel, info, None
+                    yield from _walk_output(child, fd, rel, recursive)
+                else:
+                    with os.fdopen(fd, "rb", closefd=False) as stream:
+                        yield rel, info, stream
+        except OSError:
+            continue  # A linked, busy or vanished entry does not hide the rest of the output.
+
+
+def _output_entries(root: Path, out: Path, *, recursive: bool = False):
+    # Keep every untrusted path component open for the entire walk. On POSIX all
+    # lookups below root use the open parent fd, even if a directory is renamed.
+    root, out = root.absolute(), out.absolute()
+    try:
+        parts = out.relative_to(root).parts
+    except ValueError:
+        return
+    if ".." in parts:
+        return
+    try:
+        with ExitStack() as stack:
+            path = root
+            fd, _ = stack.enter_context(_open_output(path, None, directory=True))
+            for name in parts:
+                path /= name
+                fd, _ = stack.enter_context(_open_output(path, fd, directory=True))
+            yield from _walk_output(out, fd, Path(), recursive)
+    except OSError:
+        return
+
+
+def _read_output(stream, info: os.stat_result, limit: int) -> bytes | None:
+    if info.st_size > limit:
+        return None
+    try:
+        data = stream.read(info.st_size + 1)
+    except OSError:
+        return None
+    return data if len(data) == info.st_size else None
+
+
+def _copy_output_metadata(info: os.stat_result, dest: Path):
+    os.utime(dest, ns=(info.st_atime_ns, info.st_mtime_ns))
+    os.chmod(dest, info.st_mode & 0o777)
+
+
+def _copy_previous_output(root: Path, out: Path, dest: Path):
+    for name, info, stream in _output_entries(root, out, recursive=True):
+        target = dest / name
+        if stream is None:
+            target.mkdir(parents=True, exist_ok=True)
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as writer:
+            remaining = info.st_size
+            while remaining:
+                chunk = stream.read(min(remaining, 128 * 1024))
+                if not chunk:
+                    break
+                writer.write(chunk)
+                remaining -= len(chunk)
+        if remaining:
+            target.unlink()
+            continue
+        _copy_output_metadata(info, target)
+
+
+def collect_out(out: Path, *, root: Path | None = None) -> list[tuple[str, bytes]]:
     files = []
-    for p in sorted(out.iterdir()) if out.is_dir() else []:
-        if p.is_file() and p.suffix.lower() in OUT_EXT and p.stat().st_size <= OUT_MAX_BYTES:
-            files.append((p.name, p.read_bytes()))
-        if len(files) >= OUT_MAX_FILES:
-            break
+    with closing(_output_entries(root or out.parent.parent, out)) as entries:
+        for name, info, stream in entries:
+            data = _read_output(stream, info, OUT_MAX_BYTES)
+            if data is not None:
+                files.append((name.name, data))
+                if len(files) >= OUT_MAX_FILES:
+                    break
     return files

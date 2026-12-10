@@ -113,12 +113,12 @@ For the morning briefing and confirmation prompts, Telegram uses headers `apogeu
 | File | Purpose and key entities |
 | --- | --- |
 | `apogeus/selfdev/workspace.py` | `ProjectManager` (`/pm`, `/api/v1/workspace*`) — *early implementation requiring substantial further work*: projects `prj_*`, threads `thr_*`, machines (`main` + remotes + presence `announce_machine`), folder locks, atomic chat start, model & effort selection, Windows-client job queue keyed by `device_id`, file & Git browsing on the project machine, `build_handoff_prompt`, `request_run`, `request_transfer`, `resume_project`. |
-| `apogeus/selfdev/improve.py` | `Proposals`, `Improver` (`/improve`) — backlog, git worktree build, `_verify`, `protected_edit_violations`, rebase, and deployment. |
+| `apogeus/selfdev/improve.py` | `Proposals`, `Improver` (`/improve`) — backlog, Git worktree build, `_verify`, rebase, and deployment. |
 | `apogeus/selfdev/patch_evidence.py` | `normalize_patch`, `run_patch` — verifies a file against an explicit patch contract on the project machine, with separate access diagnostics when no change occurred. Tests in `tests/test_patch_evidence.py`. |
 | `apogeus/selfdev/agents.py` | `Agents` (`/agent`) — runs agents via Claude/Codex/ACP/Gemini/OpenCode, skills, inbox/outbox, `@newagent`/`@skill`/`@learn`. |
 | `apogeus/selfdev/devsight.py` | Prod state snapshot and post-deploy verification markers. |
 | `apogeus/selfdev/coordination.py` | Coordination log for tasks and handoffs between agents. |
-| `apogeus/selfdev/external_changes.py` | Ingestion and verification of external patches (from another repository/branch). |
+| `apogeus/selfdev/external_changes.py` | External patch intake and the shared protected-file checks for local and external candidates. |
 | `apogeus/selfdev/test_runner.py` | `ProjectTestRunner` — optional test execution inside an isolated Linux Docker container. |
 
 ### `apogeus/modsystem/` — module system and SDK
@@ -200,7 +200,7 @@ Jump straight to the relevant method name instead of reading 1500+ lines end to 
   - projects: `list_projects`, `create_project`, `bind_folder`, `update_project_notes`, `resolve_project`
   - threads, launch & runs: `_first_message_model`, `create_thread`, `open_thread`, `append_message`, `set_thread_model`, `resolve_thread_for_continue`, `resume_project`, `build_handoff_prompt`, `request_transfer`, `request_run`, `snapshot`
 - **`apogeus/selfdev/improve.py`** (`Proposals`, `Improver`):
-  - safety checks: `protected_edit_violations`, `duplicate_tests`, `resolve_both_added`
+  - `duplicate_tests` and `resolve_both_added` check a rebase. `external_changes.patch_edit_violations` checks the paths changed by a candidate.
   - build loop: `start_build`, `pump`, `_build`, `_run_tests`, `_verify`, `recover_interrupted`
   - external changes: `collect_external`, `verify_external`, `drop_external`
   - deployment: `_rebase_to_prod`, `ship`, `_tag_and_deploy`, `_run_deploy`, `reconcile`, `check_effects`
