@@ -6,6 +6,8 @@
 
 > **Status: Beta.** Apogeus is currently in **Beta** and under active development. **Projects** (`/pm`, `/api/v1/workspace*`) is an **early implementation** that still requires substantial work.
 
+[Download the Windows or Android app](https://github.com/skvipers/apogeus-app/releases) · [Download optional modules](https://github.com/skvipers/apogeus/releases)
+
 ## Key Features
 
 - **Python 3.11+ stdlib core & clean instance separation**: the core has no third-party dependencies (`dependencies = []`). Configuration, memory, personality overlays, secrets (`<home>/secrets/*.env`), and custom modules live in the instance home directory, separate from the release code.
