@@ -31,6 +31,7 @@ from .selfdev.workspace import ProjectManager
 from .memory import Memory
 from .llm.models import ModelRegistry
 from .modsystem.registry import initialize_custom_modules
+from .modsystem.migrate import migrate_deployed_plugins
 from .modsystem import Registry, Tool
 from .runtime.notifier import BulletinText, Notifier, current_message_source, message_source
 from .runtime.jsonstore import JsonStore
@@ -56,6 +57,7 @@ class App:
             self.cfg.data["provider"] = {**settings, "kind": provider_kind}
         d = self.cfg.data_dir
         self.error_log = d / "logs" / "errors.log"
+        migrate_deployed_plugins(self.cfg.home, RELEASE_DIR)
         initialize_custom_modules(self.cfg.home, RELEASE_DIR / "modules")
         secrets = load_secrets(self.cfg.secrets_dir)
         self.gateway = Gateway(secrets, self.cfg.get("gateway.allow", {}),

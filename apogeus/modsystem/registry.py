@@ -21,6 +21,7 @@ from .responses import Command, Directive, Job, Tool, ToolResult
 
 
 DEFAULT_CUSTOM_MODULES = ("cosyvoice", "folders", "recs", "selfreview", "textgrade", "value")
+PREVIOUS_RELEASE_PLUGINS = ".previous-release"
 
 
 def _copy_fork(m: Manifest, dst: Path) -> Manifest:
@@ -142,6 +143,7 @@ class Registry:
         found: dict[str, Manifest] = {}
         errors: list[str] = []
         roots: list[tuple[str, Path | None]] = [
+            ("plugins", self.plugins_dir / PREVIOUS_RELEASE_PLUGINS if self.plugins_dir else None),
             ("release", self.modules_dir),
             ("plugins", self.plugins_dir),
             ("custom", self.custom_dir),

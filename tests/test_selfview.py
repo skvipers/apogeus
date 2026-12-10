@@ -105,7 +105,7 @@ class LogsBacklogWebTests(Base):
 
     def test_tools_registered_web_only_with_claude(self):
         tools = self.app.registry.tools
-        for name in ("history_find", "history_at", "logs", "backlog", "reminders"):
+        for name in ("history_find", "history_at", "logs", "backlog"):
             self.assertIn(name, tools)
         self.assertNotIn("web", tools)                       # Echo provider has no web search
         self.assertIn("не подключён", self.sv.web("курс лари"))
@@ -127,12 +127,6 @@ class LogsBacklogWebTests(Base):
             raise RuntimeError("HTTP 403")
         self.sv.web_fn = boom
         self.assertIn("не удался", self.sv.web("что-то"))
-
-    def test_reminders_tool_shows_list_and_journal(self):
-        self.a.handle("/remind завтра 18:00 Отправить Тёме трекер")
-        out = self.app.registry.run_tool("reminders", "")
-        self.assertIn("Отправить Тёме трекер", out)
-        self.assertIn("Журнал", out)
 
 
 class AgentInputsTests(Base):

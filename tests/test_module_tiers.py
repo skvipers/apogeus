@@ -100,22 +100,21 @@ class TestManifestTiers(unittest.TestCase):
         manifests = [Manifest.load(mf, origin="release") for mf, _ in iter_manifest_paths(repo_mods, origin="release")]
         private_installed = ("cosyvoice", "folders", "recs", "selfreview", "textgrade", "value")
         present_private = [iid for iid in private_installed if (repo_mods / "installed" / iid / "module.toml").is_file()]
-        self.assertGreaterEqual(len(manifests), 17 + len(present_private))
         by_id = {m.id: m for m in manifests}
-        for sid in ("budget", "calendar", "initiative", "memaudit", "nanobrain", "notes",
+        for sid in ("appearance", "budget", "calendar", "initiative", "memaudit", "nanobrain", "notes",
                     "subs", "system", "ttsetup"):
             self.assertEqual(by_id[sid].tier, "system", sid)
             self.assertEqual(by_id[sid].path.parent.parent.name, "system", sid)
             self.assertFalse(by_id[sid].forkable, sid)
             self.assertFalse(by_id[sid].modifiable, sid)
             self.assertEqual(by_id[sid].status, "active", sid)
-        public_installed = ("cinema", "experiments", "leisure", "music", "newspaper", "reminders")
-        for iid in (*public_installed, *present_private):
+        for iid in present_private:
             self.assertEqual(by_id[iid].tier, "installed", iid)
             self.assertEqual(by_id[iid].path.parent.parent.name, "installed", iid)
             self.assertTrue(by_id[iid].forkable, iid)
             self.assertFalse(by_id[iid].modifiable, iid)
-        self.assertEqual(by_id["reminders"].status, "active")
+        extracted = {"atmosphere", "cinema", "experiments", "leisure", "music", "newspaper", "reminders"}
+        self.assertTrue(extracted.isdisjoint(by_id), extracted.intersection(by_id))
         for eid in ("selfreview", "value"):
             if eid in by_id:
                 self.assertEqual(by_id[eid].status, "experimental", eid)
@@ -144,6 +143,7 @@ class TestMultiRootAndFork(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as t:
             home = Path(t)
+            _write_mod(home / "plugins", "demo")
             app = App(home, provider_kind="echo")
             self.assertEqual(app.registry.errors, [])
             self.assertEqual({m.id for m in app.registry.manifests.values() if m.modifiable}, ids)
@@ -164,15 +164,17 @@ class TestMultiRootAndFork(unittest.TestCase):
             if "recs" in ids:
                 self.assertEqual(again.registry.manifests["recs"].origin, "custom")
                 self.assertEqual(source.read_bytes(), original)
-            self.assertEqual(again.registry.manifests["experiments"].tier, "installed")
+            self.assertEqual(again.registry.manifests["demo"].origin, "plugins")
+            self.assertFalse((home / "modules/demo").exists())
 
-    def test_existing_instance_keeps_release_modules(self):
+    def test_existing_instance_keeps_module_origins(self):
         with tempfile.TemporaryDirectory() as t:
             home = Path(t)
             (home / "data/state").mkdir(parents=True)
+            _write_mod(home / "plugins", "demo")
             app = App(home, provider_kind="echo")
-            self.assertEqual(app.registry.manifests["experiments"].tier, "installed")
-            self.assertFalse((home / "modules/experiments").exists())
+            self.assertEqual(app.registry.manifests["demo"].tier, "installed")
+            self.assertFalse((home / "modules/demo").exists())
             if "folders" in app.registry.manifests:
                 self.assertEqual(app.registry.manifests["folders"].tier, "installed")
                 self.assertFalse((home / "modules/folders").exists())
@@ -326,11 +328,12 @@ class TestAssistantModulesCommand(unittest.TestCase):
             pdir = Path(home) / "data" / "modules" / "projects"
             pdir.mkdir(parents=True, exist_ok=True)
             (pdir / "config.json").write_text('{"roots":[]}', encoding="utf-8")
+            _write_mod(Path(home) / "plugins", "demo")
             app = App(home, provider_kind="echo")
             rep = app.assistant.modules_report()
             system, _ = app.assistant.build_prompt("/theme")
             self.assertIn("appearance (system)", system)
-            self.assertIn("cinema (installed, форк разрешён)", system)
+            self.assertIn("demo (installed, форк разрешён)", system)
             self.assertIn("[модуль appearance]", system)
             self.assertIn("(системный)", rep)
             self.assertIn("(подключаемый)", rep)
@@ -339,17 +342,17 @@ class TestAssistantModulesCommand(unittest.TestCase):
             self.assertIn("нельзя", app.assistant.modules_command("fork system"))
 
             # Installed module fork requires confirmation
-            out = app.assistant.modules_command("fork cinema")
+            out = app.assistant.modules_command("fork demo")
             self.assertIsInstance(out, ConfirmText)
-            self.assertFalse((Path(home) / "modules" / "cinema").exists())
+            self.assertFalse((Path(home) / "modules" / "demo").exists())
 
             # Custom copy is created after confirmation
             res = app.permissions.confirm(out.confirm_pid)
             self.assertIn("переведён в самописные", res.text)
-            self.assertTrue((Path(home) / "modules" / "cinema" / "module.toml").is_file())
-            m = Manifest.load(Path(home) / "modules" / "cinema" / "module.toml", origin="custom")
+            self.assertTrue((Path(home) / "modules" / "demo" / "module.toml").is_file())
+            m = Manifest.load(Path(home) / "modules" / "demo" / "module.toml", origin="custom")
             self.assertEqual(m.tier, "custom")
-            self.assertEqual(m.forked_from.get("id"), "cinema")
+            self.assertEqual(m.forked_from.get("id"), "demo")
 
             # Config settings for system modules 'system' and 'ttsetup'
             self.assertIn("Настройки мониторинга дисков", app.assistant.handle("/disk config"))
@@ -372,24 +375,26 @@ except ImportError:
 
 @unittest.skipUnless(_HAS_AIOHTTP, "aiohttp not installed")
 class TestBridgeModuleTiers(unittest.IsolatedAsyncioTestCase):
-    async def test_music_settings_with_module_allowlist(self):
+    async def test_plugin_settings_with_module_allowlist(self):
         with tempfile.TemporaryDirectory() as home:
+            _write_mod(Path(home) / "plugins", "demo", body=(
+                'def setup(api):\n    api.provide("config:demo", lambda: {"label": "example"})\n'))
             config = Path(home) / "config/apogeus.toml"
             config.parent.mkdir()
             config.write_text('[modules]\nenabled = ["system"]\n', encoding="utf-8")
             core = ChannelApp(home, provider_kind="echo")
             try:
                 details = {row["id"]: row for row in core._module_details()}
-                self.assertFalse(details["music"]["enabled"])
-                self.assertFalse(details["music"]["pending_restart"])
-                rows = core.module_set_enabled("music", True)["modules"]
-                self.assertTrue(next(row for row in rows if row["id"] == "music")["pending_restart"])
+                self.assertFalse(details["demo"]["enabled"])
+                self.assertFalse(details["demo"]["pending_restart"])
+                rows = core.module_set_enabled("demo", True)["modules"]
+                self.assertTrue(next(row for row in rows if row["id"] == "demo")["pending_restart"])
                 restarted = ChannelApp(home, provider_kind="echo")
                 try:
                     details = {row["id"]: row for row in restarted._module_details()}
-                    self.assertIn("folders", details["music"]["config"])
-                    self.assertFalse(details["music"]["pending_restart"])
-                    self.assertFalse(details["cinema"]["enabled"])
+                    self.assertIn("label", details["demo"]["config"])
+                    self.assertFalse(details["demo"]["pending_restart"])
+                    self.assertFalse(details["calendar"]["enabled"])
                 finally:
                     if restarted.memory._db:
                         restarted.memory._db.close()
@@ -400,6 +405,7 @@ class TestBridgeModuleTiers(unittest.IsolatedAsyncioTestCase):
     async def test_settings_metadata_and_fork_endpoint(self):
         with tempfile.TemporaryDirectory() as home:
             token = "test-only" * 5
+            _write_mod(Path(home) / "plugins", "demo")
             core = ChannelApp(home, provider_kind="echo")
             headers = {"Authorization": "Bearer " + token}
             async with TestClient(TestServer(application(core, token))) as http:
@@ -410,9 +416,9 @@ class TestBridgeModuleTiers(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(mods["system"]["tier"], "system")
                 self.assertFalse(mods["system"]["forkable"])
                 self.assertFalse(mods["system"]["modifiable"])
-                self.assertEqual(mods["cinema"]["tier"], "installed")
-                self.assertTrue(mods["cinema"]["forkable"])
-                self.assertFalse(mods["cinema"]["modifiable"])
+                self.assertEqual(mods["demo"]["tier"], "installed")
+                self.assertTrue(mods["demo"]["forkable"])
+                self.assertFalse(mods["demo"]["modifiable"])
                 self.assertEqual(mods["initiative"]["status"], "active")
                 self.assertIsInstance(mods["initiative"]["config"], dict)
                 self.assertIn("night", mods["initiative"]["config"])
@@ -457,43 +463,37 @@ class TestBridgeModuleTiers(unittest.IsolatedAsyncioTestCase):
                                                "project_ids": [project["id"]]}, "new-note", expected=201)
                 view = await http.get(f"/api/v1/workspace/projects/{project['id']}/resume", headers=headers)
                 self.assertEqual((await view.json())["linked_notes"], [created])
-                res = await post("modules/cinema/fork", {}, "fork-notes", expected=200)
-                self.assertEqual(res["id"], "cinema")
+                res = await post("modules/demo/fork", {}, "fork-demo", expected=200)
+                self.assertEqual(res["id"], "demo")
                 self.assertEqual(res["tier"], "custom")
                 self.assertTrue(res["pending_restart"])
                 after = {m["id"]: m for m in res["modules"]}
-                self.assertEqual(after["cinema"]["tier"], "custom")
-                self.assertEqual(after["cinema"]["origin"], "custom")
-                self.assertTrue(after["cinema"]["modifiable"])
-                self.assertTrue(after["cinema"]["pending_restart"])
-                self.assertEqual(after["cinema"]["forked_from"]["id"], "cinema")
+                self.assertEqual(after["demo"]["tier"], "custom")
+                self.assertEqual(after["demo"]["origin"], "custom")
+                self.assertTrue(after["demo"]["modifiable"])
+                self.assertTrue(after["demo"]["pending_restart"])
+                self.assertEqual(after["demo"]["forked_from"]["id"], "demo")
 
 
 class TestPortableBridgeModules(unittest.TestCase):
-    def _make_api(self, tmp: Path, *, copy_plugins=(), disabled=()):
+    def _make_api(self, tmp: Path, *, plugins=(), disabled=()):
         import json
-        import shutil
         from bridge.modules_api import ModulesApiMixin
         from bridge.store import Fault
 
-        repo_installed = Path(__file__).resolve().parent.parent / "modules" / "installed"
         rel = tmp / "empty_release_modules"
         (rel / "installed").mkdir(parents=True, exist_ok=True)
         home = tmp / "home"
-        plugins = home / "plugins"
+        plugins_dir = home / "plugins"
         custom = home / "modules"
         data = home / "data"
         data.mkdir(parents=True, exist_ok=True)
-        for mid in copy_plugins:
-            shutil.copytree(
-                repo_installed / mid,
-                plugins / mid,
-                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
-            )
+        for mid in plugins:
+            _write_mod(plugins_dir, mid)
         perms = Permissions(data / "state" / "perm.json")
         gw = Gateway({}, {}, data / "logs" / "gateway.jsonl")
         reg = Registry(rel, data, perms, gw, None, lambda *a, **kw: None,
-                       plugins_dir=plugins, custom_dir=custom)
+                       plugins_dir=plugins_dir, custom_dir=custom)
         reg.load_all(disabled=disabled)
 
         class DummyCore(ModulesApiMixin):
@@ -510,80 +510,11 @@ class TestPortableBridgeModules(unittest.TestCase):
 
         return DummyCore(Config.load(home), reg), Fault
 
-    def test_leisure_settings_without_a_file_and_with_saved_preferences(self):
-        import json
-        with tempfile.TemporaryDirectory() as d:
-            core, fault = self._make_api(Path(d), copy_plugins=("leisure",))
-            self.assertEqual(core.registry.errors, [])
-            path = core.cfg.data_dir / "modules" / "leisure" / "config.json"
-            row, = core._module_details()
-            self.assertFalse(path.exists())
-            config = row["config"]
-            self.assertEqual(set(config), set(row["config_descriptions"]))
-            self.assertEqual(config["ride"]["hours"], [10, 21])
-            self.assertEqual(config["city"], "")
-            core.module_save_config("leisure", {**config, "vehicles": ["bike"]})
-            run = core.registry.commands
-            self.assertIn("bike", run["ride"].handler(""))
-            core.registry.gateway.request = lambda *a, **k: (200, json.dumps({"results": [
-                {"name": "Example", "latitude": 0.0, "longitude": 5.0}]}).encode())
-            run["city"].handler("Example")
-            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["vehicles"], ["bike"])
-            path.write_text(json.dumps({"city": "Example", "lat": 0.0, "lon": 5.0,
-                                        "ride": {"min_temp": 8}, "legacy_key": 42}), encoding="utf-8")
-            config = core._module_details()[0]["config"]
-            self.assertEqual((config["city"], config["lat"], config["ride"]["min_temp"]), ("Example", "0.0", 8))
-            self.assertEqual(config["ride"]["max_wind"], 8)
-            self.assertEqual(config["legacy_key"], 42)
-            for changes in ({"lat": ""}, {"ride": {"hours": [22, 6]}}, {"vehicles": "bike"}):
-                with self.subTest(changes=changes), self.assertRaises(fault):
-                    core.module_save_config("leisure", {**config, **changes})
-            self.assertEqual(config, core._module_details()[0]["config"])
-
-    def test_experiments_and_cinema_work_from_plugins_without_release_imports(self):
-        import json
-        import sys
-        with tempfile.TemporaryDirectory() as d:
-            core, Fault = self._make_api(Path(d), copy_plugins=("experiments", "cinema"))
-            self.assertEqual(core.registry.errors, [])
-            self.assertEqual(core.registry.manifests["experiments"].origin, "plugins")
-            self.assertEqual(core.registry.manifests["cinema"].origin, "plugins")
-
-            # Block direct imports of release packages modules.installed.* — bridge must go through the registry
-            blocked = {
-                "modules.installed.experiments": None,
-                "modules.installed.experiments.module": None,
-                "modules.installed.cinema": None,
-                "modules.installed.cinema.module": None,
-            }
-            with patch.dict(sys.modules, blocked):
-                saved = core.module_save_config(
-                    "experiments",
-                    {"timeout_s": 120, "max_timeout_s": 600, "allow_paid": False, "max_usd": 5},
-                )
-                self.assertEqual(saved["config"]["timeout_s"], 120)
-                with self.assertRaises(Fault) as bad_cfg:
-                    core.module_save_config("experiments", {"timeout_s": 99999})
-                self.assertEqual(bad_cfg.exception.status, 422)
-
-                watched = core.cinema_mark_watched(
-                    {"title": "Матрица", "year": "1999", "tmdb_id": 603, "media_type": "movie"}
-                )
-                self.assertEqual(watched["item"]["title"], "Матрица")
-                self.assertEqual(watched["item"]["tmdb_id"], 603)
-                stored = json.loads((core.cfg.data_dir / "modules/cinema/watched.json").read_text(encoding="utf-8"))
-                self.assertEqual(len(stored["items"]), 1)
-                self.assertEqual(stored["items"][0]["title"], "Матрица")
-
-                with self.assertRaises(Fault) as bool_id:
-                    core.cinema_mark_watched({"title": "Матрица", "tmdb_id": True})
-                self.assertEqual(bool_id.exception.status, 422)
-
     def test_experiments_and_cinema_absence_handled_gracefully(self):
         import sys
         with tempfile.TemporaryDirectory() as d:
             # 1. Modules are completely absent from release and plugins
-            core, Fault = self._make_api(Path(d), copy_plugins=())
+            core, Fault = self._make_api(Path(d))
             blocked = {
                 "modules.installed.experiments": None,
                 "modules.installed.experiments.module": None,
@@ -603,7 +534,7 @@ class TestPortableBridgeModules(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as d:
             # 2. Modules are installed as plugins but disabled (not loaded)
-            core, Fault = self._make_api(Path(d), copy_plugins=("experiments", "cinema"), disabled=("experiments", "cinema"))
+            core, Fault = self._make_api(Path(d), plugins=("experiments", "cinema"), disabled=("experiments", "cinema"))
             with self.assertRaises(Fault) as exp_disabled:
                 core.module_save_config("experiments", {"timeout_s": 60})
             self.assertEqual(exp_disabled.exception.status, 409)

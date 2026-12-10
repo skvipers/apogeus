@@ -52,7 +52,7 @@ Grows iteratively: hypothesis → module in dev → real-world validation → ke
 
 ### Manifest
 
-Each module is a folder `modules/<id>/` (organized under `modules/system/<id>/` or `modules/installed/<id>/` in releases) containing `module.toml` (parsed with Python's standard library):
+Each system module is a folder under `modules/system/<id>/`. The [optional modules](https://github.com/skvipers/apogeus-modules) install under `<home>/plugins/<id>/`. Each module is a directory containing `module.toml` (parsed with Python's standard library):
 
 ```toml
 id = "evening"
@@ -90,10 +90,10 @@ Modules fall into three tiers by origin and whether the assistant may modify the
 | Tier (`tier`) | Code location | Can assistant edit (`/improve`) | Updates |
 | --- | --- | --- | --- |
 | **`system`** | In release: `modules/system/<id>/` (e.g., `nanobrain`, `initiative`, `budget`, `calendar`, `notes`, …) | **Never.** Enforced in code by `Improver._verify`. Configurable/toggleable via `[modules]` and UI. | Shipped with Apogeus releases |
-| **`installed`** | In home: `<home>/plugins/<id>/` (or built-in release packages in `modules/installed/<id>/`) | **Not directly.** Only after the owner explicitly forks it into a custom module (`fork` → `<home>/modules/<id>/`) when `allow_fork = true` and the license permits; forking detaches upstream updates (`[forked_from]`). | Via module package updates |
+| **`installed`** | In home: `<home>/plugins/<id>/`. See [migration from bundled modules](MODULES.md#upgrading-from-the-bundled-beta). | **Not directly.** Only after the owner explicitly forks it into a custom module (`fork` → `<home>/modules/<id>/`) when `allow_fork = true` and the license permits; forking detaches upstream updates (`[forked_from]`). | Via module package updates |
 | **`custom`** | In home: `<home>/modules/<id>/` | **Freely** (with tests and enable confirmation). Preserved across core deployments. | Owner or assistant |
 
-- On installation or first startup of a new home, `cosyvoice`, `folders`, `recs`, `selfreview`, `textgrade`, and `value` receive editable custom copies from available release packages (missing private/optional sources in `modules/installed/` are skipped without error). Subsequent startups preserve owner edits; existing instances keep their prior setup.
+- In a private development checkout, on installation or first startup of a new home, `cosyvoice`, `folders`, `recs`, `selfreview`, `textgrade`, and `value` receive editable custom copies from available release packages (missing private/optional sources in `modules/installed/` are skipped without error). Subsequent startups preserve owner edits; existing instances keep their prior setup.
 - **Nano Brain (`modules/system/nanobrain/`):** promoted to a **SYSTEM ACTIVE** module (`tier = "system"`, `status = "active"`, `allow_fork = false`), shipped with the release and protected from shadowing or forking.
 - **Load precedence and shadowing protection:** `custom` (`<home>/modules/`) overrides `installed` (fork), and `plugins` (`<home>/plugins/`) overrides built-in `installed`, but neither `plugins/` nor `modules/` may shadow a `system` module (any attempt is rejected and recorded in `registry.errors`).
 - **Core access boundaries (target contract):** modules operate through the public `ModuleAPI` (`api.store`, `api.item_store`, `api.daily`/`api.weekly` with scoped `state_file`, `api.log`, `api.run_process`, `api.mask_secrets`) and stay within `api.data_dir`; access to core system data (`history`, `proposals`, `failures`, `usage`) is granted exclusively to `system` modules through the read-only `api.core` facade per explicit `permissions.core` declarations.

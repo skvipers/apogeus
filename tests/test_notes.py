@@ -1,6 +1,8 @@
 """Тесты модуля «Заметки по тегам» и директивы @note без сети."""
 import datetime as dt
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -50,6 +52,16 @@ class NotesTest(unittest.TestCase):
         text = self.m.search_text({"items": [nt(1, ["git"])], "next": 2}, "docker", self.today)
         self.assertIn("заметок нет", text)
         self.assertIn("git", text)
+
+    def test_note_survives_cli_restart(self):
+        with tempfile.TemporaryDirectory() as home:
+            cli = [sys.executable, "-m", "apogeus", "--home", home, "--provider", "echo", "say"]
+            options = {"cwd": Path(__file__).resolve().parents[1], "capture_output": True,
+                       "encoding": "utf-8", "timeout": 30, "check": True}
+            subprocess.run([*cli, "/noteadd Release note | birch-748 | release"], **options)
+            result = subprocess.run([*cli, "/noteshow 1"], **options)
+            self.assertIn("Release note", result.stdout)
+            self.assertIn("birch-748", result.stdout)
 
     def test_commands_tool_and_context_in_app(self):
         with tempfile.TemporaryDirectory() as t:

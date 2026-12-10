@@ -128,6 +128,7 @@ For the morning briefing and confirmation prompts, Telegram uses headers `apogeu
 | `apogeus/modsystem/__init__.py` | Public re-exports for the module subsystem. |
 | `apogeus/modsystem/api.py` | `ModuleAPI` — the sole SDK passed to each module's `setup(api)`. |
 | `apogeus/modsystem/registry.py` | `Registry` — discovery/loading, tier precedence, forking (`fork_module`), events, services, scheduled jobs, reviews, and registration rollback on `setup(api)` failure. |
+| `apogeus/modsystem/migrate.py` | Imports optional plugins from a previous local server release during the first upgrade across the module split. |
 | `apogeus/modsystem/manifest.py` | `Manifest`, `find_module_dir`, `iter_manifest_paths` — `module.toml` parsing and tier lookup. |
 | `apogeus/modsystem/core_facade.py` | `CoreFacade` — restricted `api.core` access for `tier = "system"` gated by `permissions.core`. |
 | `apogeus/modsystem/responses.py` | Response and registration types: `Command`, `Tool`, `Job`, `Directive`, `CardText`, `ImageText`, `FileText`, `ButtonText`, `ConfirmText`. |
@@ -168,15 +169,13 @@ For the morning briefing and confirmation prompts, Telegram uses headers `apogeu
 
 ### `modules/` — release modules
 
-A fresh instance receives editable custom copies of `cosyvoice`, `folders`, `recs`, `selfreview`, `textgrade`, and `value` under `<home>/modules/<id>/` from available release packages in `modules/installed/` (missing optional/private sources are skipped without error).
+A fresh public installation loads the ten system modules below. Private development checkouts can also seed editable copies of `cosyvoice`, `folders`, `recs`, `selfreview`, `textgrade` and `value` when their local sources are available.
 
 The optional `cosyvoice` module's `cosy_serve.py` is a persistent TTS worker speaking line-delimited JSON over stdin/stdout. It launches Python from the CosyVoice environment with `--work` (`code` and `model` directories) and `--profile` (`reference.wav` and `reference.txt`). The `[tts]` section sets `engine = "cosyvoice"`, argument list `cosyvoice_server`, fallback `command`, and `ffmpeg`. Idle timeout in seconds is set via `--idle`.
 
 - **`modules/system/` (system modules, `tier = "system"`, `status = "active"`, cannot be shadowed or forked):**
   `appearance` (app theming), `budget` (spend & budget, `core: model_usage, agent_runs, proposals`), `calendar` (calendar), `initiative` (initiative & reflection, `core: history, proposals, followups, usage`), `memaudit` (memory audit), `nanobrain` (SYSTEM ACTIVE module: Nano Brain internal reflection, conversation seeds, and spontaneous pulse), `notes` (owner and project notes), `subs` (subscriptions), `system` (system diagnostics), `ttsetup` (TTS setup).
-- **`modules/installed/` (installable modules, `tier = "installed"`, forkable to `<home>/modules/<id>/`):**
-  `atmosphere` (snow and greeting card, bound to an event via `/atmosphere calendar ID`),
-  `cinema` (movies and series), `cosyvoice` (CosyVoice 3 exploration), `experiments` (experiments), `folders` (local/SMB folders, `/pull`, `/setup`, `/fcopy`), `leisure` (leisure), `music` (music), `newspaper` (newspaper), `recs` (recommendations from others), `reminders` (reminders), `selfreview` (weekly self-review), `textgrade` (text grader), `value` (bot value assessment).
+- The [optional module repository](https://github.com/skvipers/apogeus-modules) contains `cinema`, `experiments`, `leisure`, `newspaper` and `reminders`, plus experimental `atmosphere` and `music`. The registry loads owner-installed packages from `<home>/plugins/<id>/` and editable forks from `<home>/modules/<id>/`. See [installation and upgrades](MODULES.md#installing-verifying-and-upgrading).
 
 ### `tools/` and `.claude/skills/`
 

@@ -166,18 +166,22 @@ class CalendarOwnerApiTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("4 января · Выпуск 001", app.assistant.handle("/briefing"))
 
     @unittest.skipUnless(_HAS_AIOHTTP, "aiohttp not installed")
-    async def test_range_combines_calendar_occurrences_and_reminders(self):
+    async def test_range_combines_calendar_occurrences_and_plugin_events(self):
         with tempfile.TemporaryDirectory() as home:
             app = App(quiet_home(home), provider=EchoProvider("ok"), send=lambda _: None)
             app.registry.call_service(
                 "calendar.add", "personal", "Trip", "2026-11-25",
                 end="2026-11-27", all_day=True,
             )
-            state = Path(home) / "data" / "modules" / "reminders" / "reminders.json"
-            load_module("reminders").save_state(state, {"next": 2, "items": [
-                {"id": 1, "date": "2026-11-25", "time": "09:30",
-                 "title": "Check email", "repeat": list(range(5))},
-            ]})
+
+            def calendar_feed(start, end):
+                self.assertEqual((start, end), (dt.date(2026, 11, 27), dt.date(2026, 11, 29)))
+                return {"calendars": [{"id": "test:team"}], "events": [{
+                    "id": "meeting", "calendar_id": "test:team",
+                    "title": "Team meeting", "start": "2026-11-27T09:30",
+                }]}
+
+            app.registry.services["calendar_view.team"] = ("team", calendar_feed)
             core = SimpleNamespace(store=object(), registry=app.registry)
             token = "t" * 32
             async with TestClient(TestServer(application(core, token))) as client:
@@ -188,10 +192,10 @@ class CalendarOwnerApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.status, 200)
                 view = await response.json()
                 self.assertEqual({source["id"] for source in view["calendars"]}, {
-                    "aethon:calendar:personal", "aethon:calendar:system", "aethon:reminders",
+                    "aethon:calendar:personal", "aethon:calendar:system", "test:team",
                 })
                 self.assertEqual([(event["title"], event["start"]) for event in view["events"]], [
-                    ("Trip", "2026-11-25"), ("Check email", "2026-11-27T09:30"),
+                    ("Trip", "2026-11-25"), ("Team meeting", "2026-11-27T09:30"),
                 ])
                 self.assertEqual(view["events"][0]["end"], "2026-11-27")
                 response = await client.get(

@@ -28,6 +28,8 @@ from __future__ import annotations
 
 import datetime as dt
 import importlib.util
+import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -39,8 +41,20 @@ from apogeus.modsystem import find_module_dir  # noqa: E402
 OUT = Path.cwd() / ".preview"  # Inside the caller's cwd: developer worktree or agent directory
 
 
+def preview_module_dir(mid: str) -> Path:
+    directory = find_module_dir(ROOT / "modules", mid)
+    if (directory / "module.py").is_file():
+        return directory
+    configured = os.environ.get("APOGEUS_MODULES_ROOT")
+    if configured:
+        directory = Path(configured) / mid
+        if (directory / "module.py").is_file():
+            return directory
+    raise SystemExit(f"Preview needs {mid}. Set APOGEUS_MODULES_ROOT to the trusted directory containing the module folders.")
+
+
 def load_module(mid: str):
-    spec = importlib.util.spec_from_file_location(f"preview_{mid}", find_module_dir(ROOT / "modules", mid) / "module.py")
+    spec = importlib.util.spec_from_file_location(f"preview_{mid}", preview_module_dir(mid) / "module.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
@@ -754,7 +768,10 @@ def reminders_preview() -> int:
     from tests.test_improve import quiet_home
     m = load_module("reminders")
     with tempfile.TemporaryDirectory() as tmp:
-        a = App(Path(quiet_home(tmp)), provider=EchoProvider("Понял."), send=lambda t: None)
+        home = Path(quiet_home(tmp))
+        shutil.copytree(preview_module_dir("reminders"), home / "plugins" / "reminders",
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        a = App(home, provider=EchoProvider("Понял."), send=lambda t: None)
         cmds = a.registry.commands
         sent, notes = [], []
         a.registry.report = lambda text, name, svg, buttons: sent.append((text, buttons))

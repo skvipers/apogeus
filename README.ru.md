@@ -6,7 +6,7 @@
 
 > **Статус: Beta.** Apogeus находится в стадии **Beta** и активно развивается. Подсистема **«Проекты»** (`/pm`, `/api/v1/workspace*`) — это **ранняя реализация**, которая всё ещё требует существенной доработки.
 
-[Скачать приложение для Windows или Android](https://github.com/skvipers/apogeus-app/releases) · [Скачать дополнительные модули](https://github.com/skvipers/apogeus/releases)
+[Скачать приложение для Windows или Android](https://github.com/skvipers/apogeus-app/releases) · [Скачать дополнительные модули](https://github.com/skvipers/apogeus-modules/releases)
 
 ## Ключевые возможности
 
@@ -118,6 +118,8 @@ python tools/install.py --home <каталог> --add-owner-device
   Выкатка проверяет релиз, создаёт резервную копию `data/` и переключает код в `releases/` после проверки готовности. В том же доме остаются конфигурация, история, память, заметки и вложения.
 
 ## Документация
+
+- [Проверка возможностей](docs/FEATURES.md) — что проверено через интерфейс, API или на отдельном устройстве и что ещё предстоит проверить.
 
 - [docs/PROJECT_MAP.md](docs/PROJECT_MAP.md) — карта кода, потоки данных, маршрутизация «задача → файлы и тесты», ориентиры в крупных файлах и HTTP/WS-маршруты `bridge/`.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — архитектура системы, принципы, уровни модулей, права, память, шлюз и сторож.

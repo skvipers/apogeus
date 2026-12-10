@@ -57,11 +57,12 @@ class MessengerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             config = Path(tmp) / "config/apogeus.toml"
             config.parent.mkdir()
-            config.write_text('[modules]\nenabled = ["reminders"]\n[telegram]\nenabled = true\n',
+            config.write_text('[modules]\nenabled = ["subs"]\n[telegram]\nenabled = true\n',
                               encoding="utf-8")
             app = App(tmp, provider=EchoProvider())
             self.assertEqual(app.messenger_id, "telegram")
             self.assertIn("telegram", app.messengers)
+            self.assertIn("subs", app.registry.manifests)
             self.assertNotIn("telegram", app.registry.manifests)
             self.assertNotIn("calendar", app.registry.manifests)
 

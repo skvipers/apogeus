@@ -1,9 +1,7 @@
 """Форматирование ответов для Telegram и карточка погоды. Без сети и без браузера."""
-import datetime as dt
 import json
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from apogeus.app import App
@@ -13,7 +11,7 @@ from apogeus.runtime.notifier import BulletinText
 from apogeus.llm.providers import EchoProvider
 from apogeus.channels.telegram import Telegram, split_message
 from apogeus.channels.tgformat import to_html
-from test_modules import hourly, load_module, quiet_home
+from test_modules import quiet_home
 
 
 class ToHtmlTests(unittest.TestCase):
@@ -220,7 +218,7 @@ class MenuTests(unittest.TestCase):
             names = [n for n, _ in items]
             self.assertIn("help", names)
             self.assertIn("agent", names)
-            self.assertIn("weather", names)  # Module command
+            self.assertIn("disk", names)  # Module command
             self.assertEqual(len(names), len(set(names)))
             self.assertLessEqual(len(items), 100)
             for n, d in items:
@@ -252,124 +250,14 @@ class MenuTests(unittest.TestCase):
             self.assertIn("нет сети", app.error_log.read_text(encoding="utf-8"))
 
 
-class WeatherCardTests(unittest.TestCase):
-    m = load_module("leisure")
-    today = dt.date(2026, 11, 4)
-
-    def daily(self, n=4):
-        days = [(self.today + dt.timedelta(days=i)).isoformat() for i in range(n)]
-        return {"time": days, "temperature_2m_max": [12.0, 3.0, None, 9.0][:n], "temperature_2m_min": [5.0, -1.0, 2.0, 4.0][:n],
-                "precipitation_sum": [0.0, 2.5, None, 0.1][:n], "precipitation_probability_max": [10, 80, None, 20][:n]}
-
-    def test_card_is_valid_svg_with_four_days_and_windows(self):
-        wins = self.m.ride_windows(hourly("2026-11-04", [10.0] * 24))
-        svg = self.m.weather_card("Тбилиси <&>", self.daily(), wins, self.today)
-        root = ET.fromstring(svg)  # Valid XML with city name escaped
-        self.assertTrue(root.tag.endswith("svg"))
-        text = "".join(root.itertext())
-        for s in ("Сегодня", "Завтра", "Тбилиси <&>", "12°", "катаем 10–21", "Сегодня 10–21 — катаем", "окон нет"):
-            self.assertIn(s, text)
-        self.assertNotIn("катим", text)
-        self.assertNotIn("—°", text)  # Day without temperature omits the element rather than rendering a dash
-        self.assertNotIn("http", svg.replace("http://www.w3.org/2000/svg", ""))
-
-    def test_card_headline_without_windows(self):
-        text = "".join(ET.fromstring(self.m.weather_card("x", self.daily(), [], self.today)).itertext())
-        self.assertIn("Окон нет", text)
-        self.assertNotIn("катаем", text)
-
-    def test_card_true_minus_and_no_tilde(self):
-        text = "".join(ET.fromstring(self.m.weather_card("x", self.daily(), [], self.today)).itertext())
-        self.assertIn("ночью −1°", text)
-        self.assertNotIn("-", text.replace("–", ""))  # Only a real minus sign
-        self.assertNotIn("~", text)
-        self.assertEqual(self.m._t(-0.4), "0°")
-
-    def test_card_min_font_28(self):
-        import re
-        svg = self.m.weather_card("Санкт-Петербург", self.daily(), [], self.today)
-        sizes = [int(s) for s in re.findall(r'font-size="(\d+)"', svg)]
-        self.assertTrue(sizes and min(sizes) >= 28)
-
-    def test_card_shows_wind_gusts_and_feels_like(self):
-        d = self.daily()
-        d["wind_speed_10m_max"] = [8.0, 2.0, None, 3.0]
-        d["wind_gusts_10m_max"] = [12.0, 4.0, None, 6.0]
-        text = "".join(ET.fromstring(self.m.weather_card("x", d, [], self.today)).itertext())
-        self.assertIn("ветер 8 м/с, порывы 12", text)
-        self.assertNotIn("днём как", text)  # 12C is above the wind-chill threshold so wind does not chill
-        d["temperature_2m_max"][0] = 8.0
-        text = "".join(ET.fromstring(self.m.weather_card("x", d, [], self.today)).itertext())
-        self.assertIn("днём как ", text)  # 8C at 8 m/s feels noticeably colder
-        self.assertEqual(text.count("порывы"), 3)  # Day without gust data is skipped
-
-    def test_card_without_wind_data_still_renders(self):
-        text = "".join(ET.fromstring(self.m.weather_card("x", self.daily(), [], self.today)).itertext())
-        self.assertNotIn("порывы", text)
-        self.assertNotIn("днём как", text)
-
-    def test_card_icons_follow_data(self):
-        d = self.daily()
-        d["wind_speed_10m_max"] = [3.0, 2.0, None, 12.0]
-        svg = self.m.weather_card("x", d, [], self.today)
-        self.assertIn("#38BDF8", svg)  # Day 2: 80% precip probability -> rain
-        self.assertIn("#5EEAD4", svg)  # Day 4: wind above threshold
-        self.assertIn("#FBBF24", svg)  # Day 1: sunny
-
+class CardRenderingTests(unittest.TestCase):
     def test_svg_size(self):
-        self.assertEqual(svg_size(self.m.weather_card("x", self.daily(), [], self.today).encode()),
-                         (self.m.CARD_W, self.m.CARD_H))
+        self.assertEqual(svg_size(b'<svg width="320" height="180"/>'), (320, 180))
         self.assertEqual(svg_size(b"<svg/>"), (512, 512))
 
     def test_render_card_without_render_gives_svg_document(self):
         files = render_card("weather.svg", b"<svg/>", render=False)
         self.assertEqual([(f.name, f.kind) for f in files], [("weather.svg", "document")])
-
-    def test_weather_follows_city_edits_from_module_settings(self):
-        with tempfile.TemporaryDirectory() as t:
-            app = App(quiet_home(t), provider=EchoProvider("ok"), send=lambda x: None)
-            path = Path(t) / "data" / "modules" / "leisure" / "config.json"
-            config = app.registry.providers["config:leisure"]()
-            urls = []
-            def weather_service(_caller, _method, url, **kwargs):
-                urls.append(url)
-                if "geocoding-api" in url:
-                    return 200, json.dumps({"results": [{"latitude": 3, "longitude": 4}]}).encode()
-                return 200, json.dumps({"hourly": hourly(dt.date.today().isoformat(), [12.] * 24),
-                                        "daily": self.daily()}).encode()
-            app.gateway.request = weather_service
-            weather = app.registry.commands["weather"].handler
-            for name in ("First", "Second"):
-                path.write_text(json.dumps({**config, "city": name}), encoding="utf-8")
-                self.assertIsNone(app.registry.providers["ride_snapshot"]())
-                self.assertIn(name, weather(""))
-                self.assertIn("name=" + name, urls[-2])
-                self.assertIn("latitude=3", urls[-1])
-            self.assertEqual(len(urls), 4)
-
-    def test_weather_command_returns_text_and_card(self):
-        with tempfile.TemporaryDirectory() as t:
-            home = quiet_home(t)
-            d = Path(home) / "data" / "modules" / "leisure"
-            d.mkdir(parents=True, exist_ok=True)
-            (d / "config.json").write_text(json.dumps({"city": "Тест", "lat": 1, "lon": 2}), encoding="utf-8")
-            import time
-            hrs = hourly(dt.date.today().isoformat(), [10.0] * 24)
-            (d / "forecast.json").write_text(json.dumps({"ts": time.time(), "fields": [self.m.HOURLY, self.m.DAILY], "hourly": hrs, "daily": self.daily()}),
-                                             encoding="utf-8")
-            app = App(home, provider=EchoProvider("ok"), send=lambda x: None)
-            app.assistant.render = False
-            reply = app.assistant.handle_full("/weather")
-            self.assertIn("Погода, Тест", reply.text)
-            # Cache with old schema is stale: module fetches fresh data instead of showing it without wind
-            (d / "forecast.json").write_text(json.dumps({"ts": time.time(), "hourly": hrs, "daily": self.daily()}),
-                                             encoding="utf-8")
-            calls = []
-            app.gateway.request = lambda *a, **k: calls.append(a) or (500, b"")
-            app.assistant.handle_full("/weather")
-            self.assertTrue(calls)
-            self.assertEqual([f.name for f in reply.files], ["weather.svg"])
-            ET.fromstring(reply.files[0].data)
 
 
 if __name__ == "__main__":

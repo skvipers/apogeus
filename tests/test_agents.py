@@ -438,15 +438,15 @@ class AgentFromDialogTests(AgentsBase):
 
 class OfferTests(AgentsBase):
     def test_offer_becomes_button_and_runs_on_tap(self):
-        self.app.provider.reply = "Можно так.\n@offer /ride min_feels 0\n@offer /ship 3"
-        r = self.app.assistant.handle_full("снизь порог")
+        self.app.provider.reply = "Можно так.\n@offer /disk set low_gb 40\n@offer /ship 3"
+        r = self.app.assistant.handle_full("установи порог 40 ГБ")
         self.assertNotIn("@offer", r.text)
         self.assertEqual(len(r.buttons), 1)  # /ship is not offered via button
         self.assertIn("кнопкой не предлагаю", r.text)
         label, data = r.buttons[0][0]
-        self.assertIn("/ride min_feels 0", label)
+        self.assertIn("/disk set low_gb 40", label)
         reply, toast = self.app.assistant.handle_callback(data)
-        self.assertIn("min_feels 0", reply.text)
+        self.assertIn("40 ГБ", reply.text)
         reply, toast = self.app.assistant.handle_callback(data)  # One-shot
         self.assertIn("устарела", reply.text)
 

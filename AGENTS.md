@@ -54,7 +54,7 @@ The Apogeus design system is the single source of visual rules. **Apogeus Design
 - `bridge/` — optional local owner channel (LocuGard owner channel: HTTP/WS API, SQLite idempotency, `*_api.py`, `/releases/` serving); enabled when `<home>/config/owner-channel.json` is present.
 - `modules/` — release modules (`module.toml` + `module.py` with `setup(api)`):
   - `modules/system/<id>/` — core system modules (`tier = "system"`, access to `api.core` via `permissions.core`, protected against shadowing and forking);
-  - `modules/installed/<id>/` — installable modules (`tier = "installed"`, can be forked into `<home>/modules/<id>/` as `custom`);
+  - Official optional modules live in the separate [module repository](https://github.com/skvipers/apogeus-modules). Install them into `<home>/plugins/<id>/`;
   - user plugins and custom forks live in the instance home (`<home>/plugins/<id>/`, `<home>/modules/<id>/`).
 - `personality/` — neutral default base personality and style (`core.md`, `style.toml`). Personal overlays live in the instance home (`<home>/data/personality/`, `<home>/data/state/style.json`).
 - `tools/` — installation, deployment, preview, and maintenance utilities (`install.py`, `deploy.py`, `supervisor.py`, `preview.py`, `probe.py`, `tts_bench.py`, `textgrade.py`).
@@ -79,6 +79,8 @@ The Apogeus design system is the single source of visual rules. **Apogeus Design
 7. **Machine identity.** Different computers may share the same hostname or display name. Use the name only as a label. Identify a device by its verified `device_id`, and bind projects, models, jobs, and permissions to the corresponding `machine_id`. Preserve separate records when names collide; renaming a device with the same `device_id` preserves its bindings. Cover both cases in tests.
 
 ## Verification
+
+For a changed beta feature, record its observable outcome and the check that exercises it in [the feature register](docs/FEATURES.md). Record the real entry point and any simulated dependency.
 
 Full test suite:
 

@@ -2,7 +2,7 @@ import asyncio
 import json
 import tempfile
 import unittest
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 from apogeus.llm.providers import Completion, ProviderError
 
@@ -136,8 +136,9 @@ class FirstContactTests(unittest.IsolatedAsyncioTestCase):
         state = await self.step("readiness")
         self.assertEqual(self.checks(state)["profile"], "ready")
         self.assertEqual(self.checks(state)["routine"], "ready")
-        self.core.registry.commands.pop("music", None)
-        self.assertFalse((await self.read())["capabilities"]["music"])
+        self.assertFalse(state["capabilities"]["music"])
+        with patch.dict(self.core.registry.commands, music=self.core.registry.commands["note"]):
+            self.assertTrue((await self.read())["capabilities"]["music"])
         with self.core.store.tx() as db:
             report = json.loads(db.execute("SELECT v FROM messages ORDER BY seq DESC LIMIT 1").fetchone()[0])
             self.assertEqual(report["cards"][0]["type"], "readiness_report")

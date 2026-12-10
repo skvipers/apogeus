@@ -18,6 +18,14 @@ class MusicFolderTests(unittest.IsolatedAsyncioTestCase):
     async def test_server_path_validation_append_and_replay(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
+            module = home / "plugins/music"
+            module.mkdir(parents=True)
+            (module / "module.toml").write_text(
+                'id="music"\nname="Test player"\nstatus="active"\nhypothesis="test"\ncreated=2026-12-03\n',
+                encoding="utf-8")
+            (module / "module.py").write_text(
+                'def setup(api):\n    store = api.store("config.json", {"folders": []})\n'
+                '    api.provide("config:music", store.load)\n', encoding="utf-8")
             core = ChannelApp(home, provider_kind="echo")
             directory = home / "albums"
             directory.mkdir()

@@ -1,4 +1,4 @@
-"""Битое состояние модулей notes/recs/reminders не затирается молча: копия .bad + строка в load_errors.log."""
+"""Битое состояние модулей notes/recs не затирается молча: копия .bad + строка в load_errors.log."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,9 +9,9 @@ from tests.test_modules import load_module
 class LoadStateQuarantineTest(unittest.TestCase):
     def each(self):
         root = Path(__file__).resolve().parents[1] / "modules" / "installed"
-        mids = ["notes", "reminders"]
+        mids = ["notes"]
         if (root / "recs" / "module.py").is_file():
-            mids.insert(1, "recs")
+            mids.append("recs")
         for mid in mids:
             with tempfile.TemporaryDirectory() as d:
                 yield mid, load_module(mid), Path(d)

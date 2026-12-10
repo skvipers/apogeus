@@ -10,7 +10,7 @@ https://github.com/user-attachments/assets/d8853ea8-de33-4fbb-a516-b80b12df37b2
 
 > **Status: Beta.** Apogeus is currently in **Beta** and under active development. **Projects** (`/pm`, `/api/v1/workspace*`) is an **early implementation** that still requires substantial work.
 
-[Download the Windows or Android app](https://github.com/skvipers/apogeus-app/releases) · [Download optional modules](https://github.com/skvipers/apogeus/releases)
+[Download the Windows or Android app](https://github.com/skvipers/apogeus-app/releases) · [Download optional modules](https://github.com/skvipers/apogeus-modules/releases)
 
 ## Key Features
 
@@ -122,6 +122,8 @@ If devices reach the server through a DNS name or reverse proxy, set `release_or
   Deployment verifies the release, backs up `data/`, and switches the active code under `releases/` after readiness checks pass. Configuration, history, memory, notes, and attachments stay intact in the instance home.
 
 ## Documentation
+
+- [Feature verification](docs/FEATURES.md) tracks user-visible results, repeatable checks and open gaps for the next beta.
 
 - [docs/PROJECT_MAP.md](docs/PROJECT_MAP.md) — code map, data flows, task-to-file routing, large-file landmarks, and `bridge/` HTTP/WS routes.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — system architecture, core principles, module tiers, permissions, memory, gateway, and watchdog.
