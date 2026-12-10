@@ -5,6 +5,7 @@ from __future__ import annotations
 import pathlib
 import re
 import unittest
+from urllib.parse import unquote, urlsplit
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 AGENTS_MD = ROOT / "AGENTS.md"
@@ -60,6 +61,17 @@ class ProjectMapFreshnessTest(unittest.TestCase):
                 [],
                 f"Битые пути в {doc.relative_to(ROOT).as_posix()}: {missing}",
             )
+
+    def test_relative_links_in_agent_guides_resolve(self) -> None:
+        guides = (AGENTS_MD, ROOT / "docs/UI.md", ROOT / "docs/RELEASES.md", ROOT / "docs/FEATURES.md")
+        for guide in guides:
+            links = re.findall(r"\[[^]\n]+\]\(([^()\s]+)\)", guide.read_text(encoding="utf-8"))
+            for link in links:
+                url = urlsplit(link)
+                if url.scheme or url.netloc or not url.path:
+                    continue
+                with self.subTest(guide=guide.name, link=link):
+                    self.assertTrue((guide.parent / unquote(url.path)).exists(), link)
 
     def test_all_core_and_bridge_modules_listed_in_project_map(self) -> None:
         text = MAP_MD.read_text(encoding="utf-8")
