@@ -1,5 +1,5 @@
 """APOGEUS — личный ассистент. См. docs/ARCHITECTURE.md."""
 
-__version__ = "0.8.160"
+__version__ = "0.8.161"
 HEALTH_PROTOCOL = 2
 DELIVERY_PROTOCOL = 1

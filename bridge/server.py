@@ -12,12 +12,13 @@ from urllib.parse import quote
 
 from aiohttp import web
 from apogeus.assistant import Reply
+from apogeus.modsystem import catalog
 from apogeus.media.tts import VoiceFail, clean_for_speech
 from apogeus.channels.guests import APP_ACCOUNT, MAX_GUEST_TEXT
 from apogeus.selfdev.workspace import WorkspaceError
 
 from .music_api import MusicSources, readable_music_folder
-from . import first_contact
+from . import card_actions, first_contact
 from . import first_contact_preferences
 from .personality_api import STYLE_FIELDS, checked_style, preview as personality_preview
 from .releases import register_release_routes
@@ -203,8 +204,27 @@ def application(core, token=None, *, locugard=None, releases_dir=None, release_o
             await asyncio.gather(task, return_exceptions=True)
         return ws
 
+    async def catalog_view():
+        sources = catalog.sources(core.cfg.home)
+        async def read_source(source):
+            try:
+                return await asyncio.to_thread(catalog.entries, source)
+            except Exception:
+                return None
+        lists = await asyncio.gather(*(read_source(source) for source in sources))
+        return dict(sources=sources, entries=[row for rows in lists if rows for row in rows],
+                    unavailable=[source for source, rows in zip(sources, lists) if rows is None])
+
+    package_lock = asyncio.Lock()
+
     async def read(req):
         path = req.match_info["path"]
+        if path == "modules/catalog":
+            return web.json_response(await catalog_view())
+        if re.fullmatch(r"messages/[0-9a-f-]{36}", path):
+            with store.tx() as db:
+                return web.json_response({"message": get(db, "messages", path.split("/")[1])},
+                                         headers={"Cache-Control": "no-store"})
         if path == "settings/messengers":
             return web.json_response(messenger_settings.status(), headers={"Cache-Control": "no-store"})
         if path == "artifacts":
@@ -448,6 +468,11 @@ def application(core, token=None, *, locugard=None, releases_dir=None, release_o
             json.dumps([req.method, path, p], sort_keys=True).encode() + body
         ).hexdigest()
 
+        card_target = re.fullmatch(r"messages/([0-9a-f-]{36})/card-action", path)
+        if req.method == "POST" and card_target:
+            result = await asyncio.to_thread(card_actions.move, core, card_target[1], p, key, signature)
+            return web.json_response(result, headers={"Cache-Control": "no-store"})
+
         # Slow non-mutating probes and installers must not hold an SQLite transaction
         if req.method == "POST" and path == "owner/personality/preview":
             status, result = await asyncio.to_thread(personality_preview, core, p, key, signature)
@@ -570,6 +595,49 @@ def application(core, token=None, *, locugard=None, releases_dir=None, release_o
         if path == "owner/first-contact/step" and req.method == "POST":
             state = await asyncio.to_thread(first_contact.advance, core, p, key, signature)
             return web.json_response(state, headers={"Cache-Control": "no-store"})
+
+        prepared = None
+        if req.method == "POST" and path == "modules/catalog/install":
+            require(set(p) == {"source", "id", "sha256"} and all(isinstance(v, str) for v in p.values()))
+            with store.tx() as db:
+                prior = db.execute("SELECT signature,status,v FROM requests WHERE k=?", (key,)).fetchone()
+            if prior:
+                require(prior[0] == signature, 409, "key_conflict")
+                return web.json_response(json.loads(prior[2]), status=prior[1])
+            require(p["source"] in catalog.sources(core.cfg.home), 409, "source_removed")
+            def prepare():
+                try:
+                    rows = catalog.entries(p["source"])
+                except Exception:
+                    raise Fault(502, "catalog_unavailable") from None
+                row = next((r for r in rows if r["id"] == p["id"] and r["sha256"] == p["sha256"]), None)
+                require(row is not None, 409, "catalog_changed")
+                try:
+                    root = core.registry.plugins_dir
+                    expected = core._read_json(root / ".catalog" / row["id"] / "active.json")
+                    manifest = catalog.package(root, row)
+                except Exception:
+                    raise Fault(422, "invalid_module_package") from None
+                return row, manifest, expected
+            async with package_lock:
+                prepared = await asyncio.to_thread(prepare)
+
+        toggle = req.method == "POST" and re.fullmatch(r"modules/([a-z][a-z0-9_]{1,31})/enabled", path)
+        if prepared or toggle:
+            def apply_module():
+                with store.tx() as db:
+                    prior = db.execute("SELECT signature,status,v FROM requests WHERE k=?", (key,)).fetchone()
+                if prior:
+                    require(prior[0] == signature, 409, "key_conflict")
+                    return json.loads(prior[2])
+                result = (core.install_catalog_module(*prepared) if prepared else
+                          core.module_set_enabled(toggle[1], p.get("enabled")))
+                commands = [dict(name=n, description=d) for n, d in core.assistant.menu()[0]]
+                with store.tx() as db:
+                    store.emit(db, "modules.updated", {"commands": commands})
+                    db.execute("INSERT INTO requests VALUES (?,?,?,?)", (key, signature, 200, json.dumps(result)))
+                return result
+            return web.json_response(await asyncio.wrap_future(core.schedule(apply_module)))
 
         music_folder = None
         if req.method == "POST" and path == "modules/music/folders":
@@ -707,16 +775,19 @@ def application(core, token=None, *, locugard=None, releases_dir=None, release_o
                     and path.endswith("/action")
                 ):
                     result = core.proposal_action(number(path[10:-7]), p)
+                elif req.method == "PUT" and path == "modules/catalog/sources":
+                    require(set(p) == {"sources", "previous"})
+                    require(p["previous"] == catalog.sources(core.cfg.home), 409, "sources_changed")
+                    selected = catalog.checked_sources(p["sources"])
+                    catalog.write_atomic(core.cfg.home / "config/module-sources.json", selected)
+                    result = {"sources": selected}
+                elif req.method == "PUT" and path == "modules/cinema/tmdb-key":
+                    require(set(p) == {"key"}, 422, "invalid_tmdb_key")
+                    result = core.cinema_save_tmdb_key(p["key"])
                 elif req.method == "PATCH" and path.startswith("modules/") and path.endswith("/config"):
                     result = core.module_save_onboarding(path[8:-7], p.get("fields"))
                 elif music_folder is not None:
                     result = core.music_add_folder(music_folder)
-                elif (
-                    req.method == "POST"
-                    and path.startswith("modules/")
-                    and path.endswith("/enabled")
-                ):
-                    result = core.module_set_enabled(path[8:-8], p.get("enabled"))
                 elif (
                     req.method == "POST"
                     and path.startswith("modules/")

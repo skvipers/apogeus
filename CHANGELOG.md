@@ -1,5 +1,11 @@
 # Apogeus Changelog
 
+## 0.8.161-beta.3 — 2026-12-11
+
+- The assistant can send interactive cards with charts, tables, text inputs and games. Prepared choices update the original message without a model call. Cards retain their state when the chat reopens.
+- Optional modules now live in their own repository. The owner can install, update and toggle catalog modules while the server is running. Supervised upgrades import the optional modules bundled with the previous beta and retain their data.
+- The Cinema module accepts a replacement poster API key in its settings. Experimental module review reminders are off by default.
+
 ## 0.8.160-beta.2 — 2026-12-10
 
 - Apply the same protected-file checks to external patches and local improvements, including external candidates queued before the update.

@@ -491,8 +491,9 @@ class App:
         for err in self.registry.run_due_jobs():
             self.log_error("job", err)
         self.registry.dispatch_events()  # After scheduled jobs: dispatch events produced during this pass in the same pass
-        for report in self.registry.due_reviews():
-            self.notifier.notify(report)
+        if self.cfg.get("modules.review_reminders", False) is True:
+            for report in self.registry.due_reviews():
+                self.notifier.notify(report)
         self.notifier.flush()
         self.notifier.release_reflections(lambda payload: self._queue_report(decode_report(payload)))
 

@@ -40,6 +40,10 @@ class SessionTest(unittest.IsolatedAsyncioTestCase):
                     for path in ("events?after=0", "settings", "snapshot", "guests"):
                         self.assertEqual((await request(account, "GET", path)).status, 403)
                     self.assertEqual((await request(account, "POST", "messages")).status, 403)
+                    self.assertEqual((await request(account, "PUT", "modules/cinema/tmdb-key")).status, 403)
+                    for method, route in (("GET", "modules/catalog"), ("PUT", "modules/catalog/sources"),
+                                          ("POST", "modules/catalog/install"), ("POST", "modules/cinema/enabled")):
+                        self.assertEqual((await request(account, method, route)).status, 403)
                     args = dict(json={"text": account}, headers={"Idempotency-Key": "one"})
                     with core.store.tx() as db:
                         db.execute("INSERT INTO guest_turns VALUES (?,1,'interrupted','hello',NULL)", (account,))

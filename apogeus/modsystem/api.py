@@ -4,6 +4,8 @@ from __future__ import annotations
 import datetime as dt
 import re
 import time
+import threading
+from functools import wraps
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
@@ -56,6 +58,13 @@ class ModuleAPI:
     def __init__(self, manifest: Manifest, registry: "Registry"):
         self.manifest = manifest
         self._reg = registry
+        self._active = True
+        self._gate = threading.RLock()
+        self._preparing = False
+        self._calls = 0
+        self._slots = []
+        self._named = {"providers": {}, "offer_labels": {}}
+        self._previous = {"providers": {}, "offer_labels": {}}
         self.data_dir = registry.data_dir / "modules" / manifest.id
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self._core = CoreFacade(manifest, registry.data_dir, registry.on_error) if manifest.tier == "system" else None
@@ -64,6 +73,39 @@ class ModuleAPI:
     def ui_language(self) -> str:
         """Display language of the owner request currently being processed."""
         return module_ui_language.get()
+
+    def _require_running(self):
+        if not self._active or self._preparing:
+            raise RuntimeError("module_disabled")
+
+    def _guard(self, fn):
+        if not self._active:
+            raise RuntimeError("module_disabled")
+        if self.manifest.tier != "installed":
+            return fn
+
+        @wraps(fn)
+        def dispatch(*args, **kwargs):
+            with self._gate:
+                if not self._active:
+                    raise RuntimeError("module_disabled")
+                self._calls += 1
+            try:
+                return fn(*args, **kwargs)
+            finally:
+                with self._gate:
+                    self._calls -= 1
+        return dispatch
+
+    def busy(self):
+        with self._gate:
+            return self._calls > 0 or any(slot.running for slot in self._slots)
+
+    def retire(self):
+        with self._gate:
+            self._active = False
+        for slot in self._slots:
+            slot.close()
 
     def messenger(self, factory: Callable):
         """Подключить транспорт владельца. ID канала совпадает с ID системного модуля."""
@@ -118,6 +160,7 @@ class ModuleAPI:
 
     def run_process(self, cmd: list, cwd: Path | str | None = None, **kw):
         """Запуск дочернего процесса с чистым окружением, таймаутом и отменой."""
+        self._require_running()
         return _run_process(cmd, self.data_dir if cwd is None else cwd, **kw)
 
     decode_output = staticmethod(procout.decode)
@@ -166,7 +209,7 @@ class ModuleAPI:
 
     def command(self, name: str, help: str):
         def deco(fn):
-            self._reg.add_command(Command(name, help, fn, self.manifest.id))
+            self._reg.add_command(Command(name, help, self._guard(fn), self.manifest.id))
             return fn
         return deco
 
@@ -180,13 +223,13 @@ class ModuleAPI:
                 raise ManifestError(f"имя инструмента «{name}»: [a-z][a-z0-9_]")
             if name in self._reg.tools:
                 raise ManifestError(f"инструмент {name} уже есть у модуля {self._reg.tools[name].module_id}")
-            self._reg.tools[name] = Tool(name, help, fn, self.manifest.id, read_only=read_only)
+            self._reg.tools[name] = Tool(name, help, self._guard(fn), self.manifest.id, read_only=read_only)
             return fn
         return deco
 
     def every(self, seconds: int, name: str = ""):
         def deco(fn):
-            self._reg.jobs.append(Job(name or fn.__name__, max(30, int(seconds)), fn, self.manifest.id))
+            self._reg.jobs.append(Job(name or fn.__name__, max(30, int(seconds)), self._guard(fn), self.manifest.id))
             return fn
         return deco
 
@@ -226,7 +269,7 @@ class ModuleAPI:
                 payload = {"date": today, **(res if isinstance(res, dict) else {})}
                 store.save(payload)
 
-            self._reg.jobs.append(Job(jname, max(30, int(every_s)), tick, self.manifest.id))
+            self._reg.jobs.append(Job(jname, max(30, int(every_s)), self._guard(tick), self.manifest.id))
             return fn
         return deco
 
@@ -252,29 +295,37 @@ class ModuleAPI:
                 payload = {"week": week, "date": now.date().isoformat(), **(res if isinstance(res, dict) else {})}
                 store.save(payload)
 
-            self._reg.jobs.append(Job(jname, max(30, int(every_s)), tick, self.manifest.id))
+            self._reg.jobs.append(Job(jname, max(30, int(every_s)), self._guard(tick), self.manifest.id))
             return fn
         return deco
 
     def background(self, name: str = "") -> BackgroundSlot:
         """Слот одиночной фоновой задачи с защитой от двойного запуска и флагом отмены."""
-        return BackgroundSlot(f"{self.manifest.id}-{name}" if name else self.manifest.id)
+        slot = BackgroundSlot(f"{self.manifest.id}-{name}" if name else self.manifest.id)
+        with self._gate:
+            if not self._active:
+                raise RuntimeError("module_disabled")
+            self._slots.append(slot)
+        return slot
 
     def submit(self, name: str, level: Level, description: str, run: Callable[[], str],
                external: bool = False, terse: bool = False, risk=None, fingerprint: str | None = None) -> Outcome:
         """Единая точка действий с последствиями (диспетчер): частота → права → подтверждение.
         risk — Risk.TRIVIAL/LOW/MEDIUM/HIGH (по умолчанию MEDIUM, внешнее всегда HIGH);
         fingerprint — что именно разрешается (по умолчанию отпечаток описания)."""
+        if not self._active or self._preparing:
+            return Outcome("failed", "module_disabled")
         return self._reg.permissions.submit(
-            Action(f"{self.manifest.id}.{name}", level, description, run, external, terse=terse,
+            Action(f"{self.manifest.id}.{name}", level, description, self._guard(run), external, terse=terse,
                    risk=risk, fingerprint=fingerprint))
 
     def http(self, method: str, url: str, **kw):
+        self._require_running()
         return self._reg.gateway.request(f"module.{self.manifest.id}", method, url, **kw)
 
     def context(self, fn: Callable[[str], str | None]):
         """Поставщик контекста для диалога: fn(вопрос) → короткий текст или None, если не по теме."""
-        self._reg.contexts.append((self.manifest.id, fn))
+        self._reg.contexts.append((self.manifest.id, self._guard(fn)))
         return fn
 
     def card(self, text: str, name: str, svg: str) -> CardText:
@@ -293,6 +344,9 @@ class ModuleAPI:
 
     def offer_label(self, command: str, fn: Callable[[str], str | None]):
         """Подпись кнопки для @offer /<command> <аргументы> от модели: fn(аргументы) → подпись или None."""
+        fn = self._guard(fn)
+        self._previous["offer_labels"].setdefault(command, self._reg.offer_labels.get(command))
+        self._named["offer_labels"][command] = fn
         self._reg.offer_labels[command] = fn
 
     def directive(self, name: str, pattern: re.Pattern | str, prompt: str = "", *,
@@ -305,14 +359,14 @@ class ModuleAPI:
                 raise ManifestError(f"директива @{name} уже есть у модуля {self._reg.directives[name].module_id}")
             pat = re.compile(pattern, re.MULTILINE) if isinstance(pattern, str) else pattern
             self._reg.directives[name] = Directive(
-                name, pat, fn, self.manifest.id, prompt=prompt.strip(),
+                name, pat, self._guard(fn), self.manifest.id, prompt=prompt.strip(),
                 reminder=reminder.strip(), card_only=card_only, no_card_log=no_card_log, with_request=with_request)
             return fn
         return deco
 
     def run_command(self, name: str, args: str):
         """Выполнить команду через реестр (None, если команды нет)."""
-        if name not in self._reg.commands:
+        if not self._active or self._preparing or name not in self._reg.commands:
             return None
         return self._reg.run_command(name, args)
 
@@ -322,12 +376,12 @@ class ModuleAPI:
 
     def on_owner(self, fn: Callable[[str], None]):
         """Хук: владелец написал (текст сообщения или команды). Только наблюдение; сбой хука в журнал ошибок."""
-        self._reg.owner_hooks.append((self.manifest.id, fn))
+        self._reg.owner_hooks.append((self.manifest.id, self._guard(fn)))
         return fn
 
     def on_reaction(self, fn: Callable[[str, str], None]):
         """Хук: владелец поставил реакцию (emoji, message_text). Только наблюдение; сбой хука в журнал ошибок."""
-        self._reg.reaction_hooks.append((self.manifest.id, fn))
+        self._reg.reaction_hooks.append((self.manifest.id, self._guard(fn)))
         return fn
 
     @property
@@ -345,11 +399,12 @@ class ModuleAPI:
     def emit(self, kind: str, text: str, key: str = ""):
         """Событие для подписок (из любого потока): встаёт в очередь, раздаёт основной цикл (`Registry.dispatch_events`).
         key — признак «то же событие» (повторы с тем же key подписки не показывают)."""
-        self._reg.emit(kind, text, key, self.manifest.id)
+        if self._active:
+            self._reg.emit(kind, text, key, self.manifest.id)
 
     def on_event(self, fn: Callable[[list], None]):
         """Обработчик пачки событий [(kind, text, key, источник)] — зовёт основной цикл, не чаще раза за проход."""
-        self._reg.event_handlers.append((self.manifest.id, fn))
+        self._reg.event_handlers.append((self.manifest.id, self._guard(fn)))
         return fn
 
     def on(self, topic: str):
@@ -359,7 +414,7 @@ class ModuleAPI:
             raise ManifestError("пустое имя топика подписки")
 
         def deco(fn: Callable[[dict], None]):
-            self._reg.topic_handlers.setdefault(topic, []).append((self.manifest.id, fn))
+            self._reg.topic_handlers.setdefault(topic, []).append((self.manifest.id, self._guard(fn)))
             return fn
         return deco
 
@@ -374,11 +429,13 @@ class ModuleAPI:
         prev = self._reg.services.get(name)
         if prev is not None and prev[0] != self.manifest.id:
             raise ManifestError(f"сервис «{name}» уже занят модулем {prev[0]}")
-        self._reg.services[name] = (self.manifest.id, fn)
+        self._reg.services[name] = (self.manifest.id, self._guard(fn))
         return fn
 
     def call(self, service_name: str, /, *args, default=None, **kwargs):
         """Вызвать именованный сервис другого модуля. Нет сервиса или сбой → default (мягкая деградация)."""
+        if not self._active or self._preparing:
+            return default
         entry = self._reg.services.get(service_name)
         if entry is None:
             return default
@@ -398,7 +455,7 @@ class ModuleAPI:
 
         Если модуль инициативы выключен (нет подписчиков), сигнал мягко игнорируется и возвращается False.
         """
-        if not self.has_subscribers(SIGNAL_TOPIC):
+        if not self._active or not self.has_subscribers(SIGNAL_TOPIC):
             return False
         cat = str(category or "").strip().lower() or "news"
         txt = str(text or "").strip()
@@ -419,6 +476,9 @@ class ModuleAPI:
 
     def provide(self, name: str, fn: Callable[[], object]):
         """Отдать другим модулям данные только для чтения: fn() → список/словарь (без побочных эффектов)."""
+        fn = self._guard(fn)
+        self._previous["providers"].setdefault(name, self._reg.providers.get(name))
+        self._named["providers"][name] = fn
         self._reg.providers[name] = fn
 
     def provided(self, name: str):
@@ -446,7 +506,7 @@ class ModuleAPI:
         """Обход: отдать ассистенту наблюдения (digest), он сам решит, писать ли владельцу, и напишет в своём
         характере (с инструментами и директивами). fallback — готовый текст: если он задан, сообщение уйдёт
         в любом случае (модель недоступна или ответила «НЕТ» — уйдёт fallback). Возвращает, принят ли обход."""
-        if self._reg.reflect is None:
+        if not self._active or self._preparing or self._reg.reflect is None:
             if fallback:
                 self.notify(fallback)
             return bool(fallback)
@@ -462,6 +522,8 @@ class ModuleAPI:
         return BulletinText(text)
 
     def notify(self, text: str, urgent: bool = False):
+        if not self._active or self._preparing:
+            return
         with message_source(self._reg.module_source(self.manifest)):
             body = text if isinstance(text, BulletinText) else f"[{self.manifest.name}] {text}"
             self._reg.notify(body, urgent)
@@ -469,6 +531,8 @@ class ModuleAPI:
     def report(self, text: str, name: str, svg: str, buttons: list | None = None):
         """Итог фоновой работы одним сообщением: карточка (SVG) + короткая подпись [+ кнопки (команда, подпись)].
         Без подключённой доставки уходит обычным уведомлением (текст)."""
+        if not self._active or self._preparing:
+            return
         if self._reg.report is None:
             self.notify(text, True)
             return
@@ -477,13 +541,14 @@ class ModuleAPI:
 
     def propose(self, title: str, text: str) -> dict | None:
         """Предложение в бэклог (/proposals) без запуска разработки. Владелец решает сам: /improve N или /drop N."""
-        if self._reg.propose is None:
+        if not self._active or self._preparing or self._reg.propose is None:
             return None
         return self._reg.propose(title, text, self.manifest.id)
 
     def ask(self, system: str, prompt: str) -> str:
         """Вопрос модели (тот же провайдер, что в диалоге; вызов попадает в model.jsonl). Без подключённой модели — ошибка.
         Секреты и личные данные вычищает вызывающий модуль: сюда приходит ровно то, что уйдёт провайдеру."""
+        self._require_running()
         if self._reg.ask is None:
             raise RuntimeError("модель не подключена")
         return self._reg.ask(self.manifest.id, system, prompt)
@@ -510,6 +575,7 @@ class ModuleAPI:
         """Запустить кодового агента роли `code` (через CodeRouter с fallback) строго на копии внутри data_dir модуля."""
         if not Path(work_dir).resolve().is_relative_to(self.data_dir.resolve()):
             raise RunnerUnavailable("кодовый агент запускается только на копии внутри папки модуля")
+        self._require_running()
         if self._reg.code_agent is None:
             return None
         return self._reg.code_agent(

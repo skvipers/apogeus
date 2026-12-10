@@ -13,7 +13,7 @@ from pathlib import Path
 
 from dataclasses import dataclass, field
 
-from . import __version__
+from . import __version__, interactive_cards
 from .media import attachments as att
 from .media import pdf_reader
 from .media.sentfiles import SentFiles
@@ -25,6 +25,7 @@ from .selfdev.agents import (AGENT_RE, LEARN_RE, MODEL_LABELS, NEWAGENT_RE, SKIL
                      parse_front)
 from .memory import LAYERS, Memory
 from .llm.modelusage import usage_since
+from .modsystem.api import module_ui_language
 from .modsystem import ButtonText, ConfirmText, FileText, Registry
 from .runtime.pause import Pause
 from .permissions import Action, Level, Permissions, Risk
@@ -1751,6 +1752,7 @@ class Assistant:
             self.personality.system_prompt(),
             MEMORY_PROTOCOL,
             CAPABILITIES,
+            interactive_cards.PROTOCOL,
             self.registry.directives_prompt(),
             self.speech_note,
             "## Команды, которые владелец может набрать сам\n" + commands +
@@ -1797,7 +1799,11 @@ class Assistant:
         tail = REFLECT_PROMPT.format(digest=digest.strip()[:6000], must=(
             "\n- В наблюдениях есть пункты, о которых владелец должен узнать сегодня: «НЕТ» не подходит." if must else ""))
         system, prompt = self.build_prompt(digest, tail=tail)
-        return self._complete_with_tools(system, prompt, source="initiative", role="routine").text
+        completion = self._complete_with_tools(system, prompt, source="initiative", role="routine")
+        # In offline demo mode the probe repeats the last instruction as its reply.
+        if completion.provider == "echo" and completion.text == "echo: " + prompt.strip().splitlines()[-1]:
+            return ""
+        return completion.text
 
     def finish_initiative(self, raw: str, *, source: dict[str, str] | None = None) -> Reply | None:
         """Ответ обхода → сообщение владельцу (None — модель решила молчать). Запись в ленту — здесь."""
@@ -1950,7 +1956,7 @@ class Assistant:
         return "\n\n".join(parts)
 
     def _complete_with_tools(self, system: str, prompt: str, *, images=(), probe=None, run_completion=None,
-                             source="dialog", role="dialog", on_delta=None):
+                             source="dialog", role="dialog", on_delta=None, allow_tools=True):
         """Ответ модели; если она просит инструменты — выполнить и спросить ещё (не больше TOOL_ROUNDS раз).
         Повтор того же вызова помечается модели (детектор зацикливания), каждый вызов — в logs/tool_trace.jsonl.
         probe — voice.Timing: секунды каждого вызова и раундов инструментов (только для строки таймингов)."""
@@ -1970,6 +1976,8 @@ class Assistant:
                     probe.calls.append(time.time() - t0)
 
         c = call(prompt, stream=True)
+        if not allow_tools:
+            return c
         results = []
         seen: dict = {}
         cfg = getattr(self, "cfg", None)
@@ -1977,7 +1985,7 @@ class Assistant:
         previous_batch = []
         via = ""
         for round_no in range(1, TOOL_ROUNDS + 1):
-            calls = USE_RE.findall(c.text) if self.registry.tools else []
+            calls = USE_RE.findall(interactive_cards.BLOCK.sub("", c.text)) if self.registry.tools else []
             if not calls:
                 break
             t0 = time.time()
@@ -2005,7 +2013,9 @@ class Assistant:
                     via = ""  # Continue through ordinary routing if a quota or cooldown has intervened.
             previous_batch = observations
             c = call(follow, via=via)
-        c.text = USE_RE.sub("", c.text).strip()
+        # Contents of a card are data, including lines resembling tool directives.
+        if not interactive_cards.BLOCK.search(c.text):
+            c.text = USE_RE.sub("", c.text).strip()
         return c
 
     def dialog(self, text: str, reply_ctx: str = "", *, images=(), probe=None, run_completion=None, on_delta=None, can_react=False, voice_turn=False) -> Reply:
@@ -2025,6 +2035,12 @@ class Assistant:
                        "предпочитай одну реакцию вместо формальной реплики. Иногда уместны и ответ, и реакция. "
                        "На вопрос, просьбу или сообщение о проблеме ответь по существу. "
                        "Реакция не подтверждает выполнение задачи или разрешение на действие.")
+        # Small local models may truncate the stable system prefix. Keep the requested
+        # wire format next to an explicit card request as well.
+        if hint := interactive_cards.author_hint(text):
+            prompt += "\n\n" + hint
+            if hint == interactive_cards.HANGMAN_HINT:
+                on_delta = None
         if probe is not None:
             probe.build_s, probe.prompt = time.time() - t0, sizes
         if reply_ctx:
@@ -2036,7 +2052,8 @@ class Assistant:
             self._append_history("owner", text)
         try:
             c = self._complete_with_tools(system, prompt, images=images, probe=probe, run_completion=run_completion,
-                                          **({"on_delta": on_delta} if on_delta else {}))
+                                          **({"on_delta": on_delta} if on_delta else {}),
+                                          **({"allow_tools": False} if hint == interactive_cards.HANGMAN_HINT else {}))
         except _ToolReply as exc:
             self._append_history("assistant", exc.reply.text, source=exc.reply.source)
             return exc.reply
@@ -2051,17 +2068,31 @@ class Assistant:
         raw = c.text.rstrip()
         reaction = None
         if can_react:
-            prefix, _, last = raw.rpartition("\n")
+            visible = interactive_cards.BLOCK.sub("", raw).rstrip()
+            prefix, _, last = visible.rpartition("\n")
             match = re.fullmatch(r"@react[ \t]+(👍|❤️?|🔥|👏|🎉|🤔)", last.strip())
             if match and prefix.count("```") % 2 == 0:
                 reaction = match[1].replace("\ufe0f", "")
-                raw = prefix.rstrip()
+                raw = "\n".join(filter(None, [prefix.rstrip(), *(m[0] for m in interactive_cards.BLOCK.finditer(raw))]))
         return self._finish(raw, owner_request=text, reaction=reaction)
 
     def _finish(self, raw: str, initiative: bool = False, owner_request: str = "",
                 source: dict[str, str] | None = None, reaction=None) -> Reply:
         """Ответ модели → сообщение: директивы исполняются, пометки дописываются, запись в ленту.
         initiative — ответ без вопроса владельца, с указанием источника в истории."""
+        try:
+            raw, card_state = interactive_cards.extract(raw)
+            if card_state and card_state["program"].get("rules") == "hangman":
+                raw = ""
+            elif (card_state and interactive_cards.HANGMAN_REQUEST.search(owner_request)
+                  and any(n.get("continue") for n in card_state["program"].get("nodes", {}).values())):
+                raise interactive_cards.InvalidCard("expected_private_word")
+        except interactive_cards.InvalidCard:
+            raw = interactive_cards.BLOCK.sub("", raw).strip()
+            raw += "\n\n" + ("Could not display the interactive card." if module_ui_language.get() == "en"
+                              else "Не удалось показать интерактивную карточку.")
+            card_state = None
+        raw = USE_RE.sub("", raw)
         reply, remembered = self._extract_memory(raw)
         reply, follow_notes = self.followups.apply(reply)
         reply, proposed = self._extract_proposals(reply)
@@ -2120,7 +2151,8 @@ class Assistant:
         if agent_card:  # Card is part of the message text, not a bracketed annotation
             reply = (reply + "\n\n" if reply else "") + agent_card
         source = source or {"kind": "initiative" if initiative else "agent"}
-        self._append_history("assistant", reply
+        card = interactive_cards.AuthoredCard(card_state, module_ui_language.get()) if card_state else None
+        self._append_history("assistant", reply + ("\n" + card["fallback"] if card else "")
                              + (f"\n[реакция на сообщение владельца: {reaction}]" if reaction else "")
                              + "".join(f"\n[отправлен файл {f.name}]" for f in files)
                              + "".join(f"\n[кнопка {b[0][0]}]" for b in offer_buttons)
@@ -2133,6 +2165,9 @@ class Assistant:
             offer_buttons = offer_buttons + self.confirm_buttons(pid, "Отправить")
         if notes:
             reply += "\n\n(" + ")\n(".join(notes) + ")"
+        if card:
+            rich_cards.append(card)
+            reply = (reply + "\n\n" if reply else "") + card["fallback"]
         return Reply(reply, files, offer_buttons, cards=rich_cards, source=source, reaction=reaction,
                      system_notes=notes)
 

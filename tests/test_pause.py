@@ -124,6 +124,9 @@ class PauseTests(unittest.TestCase):
         self.assertEqual(sent, [])
         self.asst.handle_full("/start")  # Sanity check: without pause, the same input goes through
         self.a.tick()
+        self.assertNotIn("review", sent)
+        self.a.cfg.data.setdefault("modules", {})["review_reminders"] = True
+        self.a.tick()
         self.assertIn("review", sent)
         self.assertTrue(any("накопилось" in s for s in sent))
 

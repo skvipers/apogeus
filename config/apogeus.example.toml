@@ -13,6 +13,8 @@ work_root = ""
 log_max_bytes = 5242880
 
 [modules]
+# Send a review reminder when an experimental module reaches its review date.
+review_reminders = false
 # Empty enabled = load all modules except those listed in disabled.
 # For family/guest instances, disable owner-only modules here (folders, experiments, codex...).
 enabled = []

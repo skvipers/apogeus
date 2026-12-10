@@ -14,6 +14,12 @@ python tools/deploy.py --home <home> --tag <server-tag> --wait
 
 The watchdog records the active release in `<home>/deploy.json`. The active server code lives in `<home>/releases/<tag>/`. The deployer tests the release, backs up instance data and waits for the watchdog's verdict. For an upgrade from the beta that bundled optional modules, follow the [module migration instructions](MODULES.md#upgrading-from-the-bundled-beta).
 
+Before publishing, rehearse a server upgrade from the previous beta to a local candidate tag. The verifier creates a disposable Direct home, populates it through the previous release, runs the standard deployer and supervisor, then signs in with the original credential and compares settings, chat, memory, a project-linked note and attachment bytes. The conversation uses the echo provider. Run from a checkout with the bridge dependencies installed.
+
+```powershell
+python tools/verify_upgrade_data.py --previous <previous-server-tag> --candidate <local-candidate-tag>
+```
+
 ## Windows and Android app
 
 1. Build in [apogeus-app](https://github.com/skvipers/apogeus-app). Set `APOGEUS_CORE_ROOT` to the matching server checkout for the desktop executor. Run `.\tools\release.ps1 -Notes '<release notes>'`. The script increments `pubspec.yaml` once for both platforms, runs Flutter analysis and tests, signs the MSIX and APK, and writes `build/release-feed/`. Use `-NoBump` to build an already assigned version. [Signing and build instructions](https://github.com/skvipers/apogeus-app#building-the-release-feed-on-windows)

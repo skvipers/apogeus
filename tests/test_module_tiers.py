@@ -1,10 +1,14 @@
 """Тесты уровней модулей (system / installed / custom), форка и защиты границ."""
 import asyncio
+import io
+import secrets
 import subprocess
 import tempfile
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from apogeus.app import App
 from apogeus.config import Config
@@ -375,6 +379,80 @@ except ImportError:
 
 @unittest.skipUnless(_HAS_AIOHTTP, "aiohttp not installed")
 class TestBridgeModuleTiers(unittest.IsolatedAsyncioTestCase):
+    async def test_cinema_key_is_write_only_and_survives_restart(self):
+        with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
+            home = Path(tmp)
+            _write_mod(home / "plugins", "cinema")
+            core = ChannelApp(home, provider_kind="echo")
+            stack.callback(lambda: core.memory._db and core.memory._db.close())
+            token = "test-only" * 5
+            headers = {"Authorization": "Bearer " + token}
+            url = "/api/v1/modules/cinema/tmdb-key"
+            key1, key2 = secrets.token_hex(16), secrets.token_hex(16)
+            async with TestClient(TestServer(application(core, token))) as http:
+                async def write(method, path, body, request_id):
+                    task = asyncio.create_task(http.request(method, path, json=body,
+                        headers={**headers, "Idempotency-Key": request_id}))
+                    async with asyncio.timeout(5):
+                        while not task.done():
+                            core.pump()
+                            await asyncio.sleep(.01)
+                    return task.result()
+
+                async def configured():
+                    resp = await http.get("/api/v1/settings", headers=headers)
+                    self.assertEqual(resp.status, 200)
+                    self.assertNotIn(key1, await resp.text())
+                    self.assertNotIn(key2, await resp.text())
+                    row = next(m for m in (await resp.json())["modules"] if m["id"] == "cinema")
+                    return row["tmdb_key_configured"]
+
+                self.assertFalse(await configured())
+                self.assertEqual((await http.put(url, json={"key": key1})).status, 401)
+                self.assertEqual((await write("PUT", url, {"key": "bad"}, "bad")).status, 422)
+                self.assertFalse(await configured())
+                resp = await write("PUT", url, {"key": key1}, "create")
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(await resp.json(), {"tmdb_key_configured": True})
+                self.assertTrue(await configured())
+                target = home / "secrets/tmdb.env"
+                self.assertEqual(target.read_text("utf-8").strip(), "TMDB_API_KEY=" + key1)
+                # Existing installs may use a shared env file under a different name.
+                target = target.rename(target.with_name("custom.env"))
+                with target.open("a", encoding="utf-8") as f:
+                    f.write("UNRELATED=keep\n")
+                resp = await write("PUT", url, {"key": key2}, "replace")
+                self.assertEqual(resp.status, 200)
+                self.assertEqual((await write("PUT", url, {"key": key1}, "create")).status, 200)
+                self.assertIn("UNRELATED=keep", target.read_text("utf-8"))
+                self.assertNotIn(key1, target.read_text("utf-8"))
+                resp = await write("POST", "/api/v1/modules/cinema/config",
+                                   {"config": {"TMDB_API_KEY": key2}}, "wrong-endpoint")
+                self.assertEqual(resp.status, 422)
+                self.assertFalse((home / "data/modules/cinema/config.json").exists())
+                self.assertTrue(await configured())
+
+            from apogeus.gateway import load_secrets
+            self.assertEqual(load_secrets(home / "secrets")["TMDB_API_KEY"], key2)
+            core.gateway.allow("module.cinema", ["api.themoviedb.org"])
+            with patch.object(core.gateway, "_open") as send:
+                reply = io.BytesIO(b"ok")
+                reply.status = 200
+                reply.headers = {}
+                send.return_value = reply
+                core.gateway.request("module.cinema", "GET",
+                    "https://api.themoviedb.org/3/search/multi?api_key={secret:TMDB_API_KEY}")
+                url_sent = send.call_args.args[0].full_url
+                self.assertEqual(parse_qs(urlsplit(url_sent).query)["api_key"], [key2])
+            restarted = ChannelApp(home, provider_kind="echo")
+            stack.callback(lambda: restarted.memory._db and restarted.memory._db.close())
+            self.assertTrue(next(m for m in restarted._module_details() if m["id"] == "cinema")["tmdb_key_configured"])
+            for p in (home / "data").rglob("*"):
+                if p.is_file():
+                    content = p.read_bytes()
+                    self.assertNotIn(key1.encode(), content, str(p))
+                    self.assertNotIn(key2.encode(), content, str(p))
+
     async def test_plugin_settings_with_module_allowlist(self):
         with tempfile.TemporaryDirectory() as home:
             _write_mod(Path(home) / "plugins", "demo", body=(
@@ -388,7 +466,7 @@ class TestBridgeModuleTiers(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(details["demo"]["enabled"])
                 self.assertFalse(details["demo"]["pending_restart"])
                 rows = core.module_set_enabled("demo", True)["modules"]
-                self.assertTrue(next(row for row in rows if row["id"] == "demo")["pending_restart"])
+                self.assertFalse(next(row for row in rows if row["id"] == "demo")["pending_restart"])
                 restarted = ChannelApp(home, provider_kind="echo")
                 try:
                     details = {row["id"]: row for row in restarted._module_details()}

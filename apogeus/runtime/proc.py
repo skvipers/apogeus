@@ -252,6 +252,7 @@ class BackgroundSlot:
         self._label = ""
         self._since = 0.0
         self.stop_event = threading.Event()
+        self._closed = False
 
     @property
     def current(self) -> str:
@@ -267,6 +268,12 @@ class BackgroundSlot:
         with self._lock:
             return self._since
 
+    def close(self):
+        """Retire this slot and cancel any current work when its module is disabled."""
+        with self._lock:
+            self._closed = True
+            self.stop_event.set()
+
     def request_stop(self) -> str:
         """Попросить текущую задачу остановиться; возвращает её имя или пустую строку, если ничего не идёт."""
         with self._lock:
@@ -278,7 +285,7 @@ class BackgroundSlot:
     def start(self, label: str, fn: Callable[[], None], *, thread_name: str | None = None) -> bool:
         """Запустить задачу в daemon-потоке. False, если слот уже занят."""
         with self._lock:
-            if self._label:
+            if self._closed or self._label:
                 return False
             self._label = label
             self._since = time.time()
@@ -312,8 +319,8 @@ class BackgroundSlot:
     ) -> T | str:
         """Выполнить fn, дождавшись до wait_s секунд. Не успело — вернуть pending_text, а итог отдать в on_late."""
         with self._lock:
-            if self._label:
-                raise busy_error(self._label)
+            if self._closed or self._label:
+                raise busy_error(self._label or self.prefix)
             self._label = label
             self._since = time.time()
             self.stop_event.clear()

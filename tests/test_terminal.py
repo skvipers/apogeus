@@ -30,6 +30,12 @@ class TerminalTests(unittest.TestCase):
             self.console.run()
         return self.output.getvalue()
 
+    def test_unscripted_echo_does_not_send_internal_reflection_instructions(self):
+        self.assertEqual(self.app.assistant.reflect_raw("Routine observation", must=True), "")
+        self.assertEqual(len(self.app.assistant.provider.calls), 1)
+        self.app.assistant.provider.reply = "Scripted reflection"
+        self.assertEqual(self.app.assistant.reflect_raw("Routine observation"), "Scripted reflection")
+
     def test_multiline_history_and_dynamic_commands(self):
         text = self.run_session(":commands проект\n:paste\nпервая\n\nвторая\n:send\n:history\n:quit\n")
         self.assertIn("/pm ", text)

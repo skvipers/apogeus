@@ -69,21 +69,28 @@ def load_secrets(secrets_dir: Path) -> dict[str, str]:
     return out
 
 
+_secret_file_lock = threading.Lock()
+
+
 def save_messenger_token(directory: Path, token: str, channel="telegram"):
     """Обновить эффективное определение токена, сохранив прочие ключи файла."""
     patterns = {"telegram": r"[0-9]{1,20}:[A-Za-z0-9_-]{20,128}", "discord": r"[A-Za-z0-9._-]{20,256}"}
     if not re.fullmatch(patterns[channel], token):
         raise ValueError("invalid_bot_token")
+    with _secret_file_lock:
+        _save_secret(directory, channel.upper() + "_TOKEN", token, f"{channel}.env")
+
+
+def _save_secret(directory: Path, name: str, value: str, filename: str):
     directory.mkdir(parents=True, exist_ok=True)
-    name = channel.upper() + "_TOKEN"
-    target = directory / f"{channel}.env"
+    target = directory / filename
     key = re.compile(rf"(?m)^[ \t]*{name}[ \t]*=.*$")
     for path in reversed(sorted(directory.glob("*.env"))):
         if key.search(path.read_text(encoding="utf-8-sig")):
             target = path
             break
     content = target.read_text(encoding="utf-8-sig") if target.exists() else ""
-    line = name + "=" + token
+    line = name + "=" + value
     content = key.sub(line, content) if key.search(content) else content.rstrip() + "\n" + line + "\n"
     with tempfile.NamedTemporaryFile(dir=directory, delete=False, mode="w", encoding="utf-8") as f:
         tmp = Path(f.name)
@@ -115,6 +122,7 @@ class Gateway:
             for k, v in (allow or {}).items()
             if isinstance(v, (list, set, tuple))
         }
+        self._configured_hosts = {k: frozenset(v) for k, v in self._allow.items()}
         self._secret_allow: dict[str, dict[str, set[str]]] = {}
         for caller, mapping in (secret_allow or {}).items():
             if not isinstance(mapping, dict):
@@ -131,6 +139,15 @@ class Gateway:
     def allow(self, caller: str, hosts: list[str]):
         self._allow.setdefault(caller, set()).update(_norm_host(h) for h in hosts if _norm_host(h))
 
+    def set_module_hosts(self, mid: str, hosts: list[str] | None):
+        caller = f"module.{mid}"
+        if hosts is None:
+            self._allow.pop(caller, None)
+        else:
+            self._allow[caller] = set(self._configured_hosts.get(caller, ())) | {
+                _norm_host(host) for host in hosts if _norm_host(host)
+            }
+
     def allow_secret(self, caller: str, secret: str, hosts: list[str] | set[str] | tuple[str, ...]):
         cleaned = {_norm_host(h) for h in hosts if _norm_host(h)}
         self._secret_allow.setdefault(caller, {}).setdefault(secret, set()).update(cleaned)
@@ -142,6 +159,13 @@ class Gateway:
         """Ключ очереди по публичному префиксу токена и адресату."""
         public_id = self._secrets.get(secret, "").partition(":")[0]
         return hashlib.sha256(f"{public_id}:{recipient}".encode()).hexdigest()
+
+    def save_tmdb_key(self, directory: Path, value: str) -> None:
+        if not isinstance(value, str) or not re.fullmatch(r"[a-fA-F0-9]{32}", value):
+            raise ValueError("invalid_tmdb_key")
+        with _secret_file_lock:
+            _save_secret(directory, "TMDB_API_KEY", value, "tmdb.env")
+            self._secrets = {**self._secrets, "TMDB_API_KEY": value}
 
     def has_secret(self, name: str) -> bool:
         return name in self._secrets

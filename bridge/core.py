@@ -20,6 +20,7 @@ from apogeus.modsystem.api import module_language
 from apogeus.media.voice import VoiceError
 from apogeus.runtime.notifier import current_message_source
 
+from . import card_actions
 from .models_api import ModelsApiMixin
 from .modules_api import ModulesApiMixin
 from .proposals_api import ProposalsApiMixin
@@ -92,6 +93,7 @@ class ChannelApp(WorkspaceApiMixin, ModulesApiMixin, ProposalsApiMixin, ModelsAp
         self.messenger_parent = None
         self.owner_transcriber()
         with self.store.tx() as db:
+            card_actions.recover(db, self.store)
             for (mid,) in db.execute(
                 "SELECT id FROM jobs WHERE state='running'"
             ).fetchall():
@@ -245,6 +247,7 @@ class ChannelApp(WorkspaceApiMixin, ModulesApiMixin, ProposalsApiMixin, ModelsAp
         s = dict(self.settings(db))
         s["memory"] = self._memory_details()
         s["modules"] = self._module_details()
+        s["module_catalog"] = True
         s["system"] = self._system_details()
         return s
 
@@ -475,6 +478,7 @@ class ChannelApp(WorkspaceApiMixin, ModulesApiMixin, ProposalsApiMixin, ModelsAp
                 source=reply.source,
                 system_notes=reply.system_notes,
             )
+        card_actions.attach(db, m, getattr(reply, "cards", ()))
         for i in ids:
             p = self.permissions.pending[int(i)]
             choices = ["once", "cancel"]
@@ -594,6 +598,9 @@ class ChannelApp(WorkspaceApiMixin, ModulesApiMixin, ProposalsApiMixin, ModelsAp
                 return
             mid = row[0]
             m = get(db, "messages", mid)
+            if card_actions.typed_letter(db, self.store, m):
+                db.execute("DELETE FROM jobs WHERE id=?", (mid,))
+                return
             db.execute("UPDATE jobs SET state='running' WHERE id=?", (mid,))
         stream = StreamingReply(self.store, mid, self.personality.assistant_name)
         try:

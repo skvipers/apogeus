@@ -14,6 +14,10 @@ Use this guide for the Flutter app, terminal, chat cards and first contact. The 
 - Preserve essential content and permitted actions in each channel's native presentation and in its text fallback. Keep ordinary replies conversational. A confirmation names the target and consequence, labels the button with the action, and reports what actually happened.
 - Keep chat input available during onboarding. Allow optional steps to be skipped and resumed after restart. Readiness and saved preferences must reflect successful checks or writes. Initiative settings preserve the existing permission boundaries. Check the [onboarding state](../bridge/first_contact.py) and [preference handlers](../bridge/first_contact_preferences.py).
 
+Model-authored cards use semantic theme colors for metrics, plots and diagrams. Allow two-column groups to stack on a phone or with larger text. Keep chart values and actions available to assistive technology and in the server's text projection.
+
 ## Before accepting a UI change
 
 Reproduce the original scenario and check each usage of the affected component in both themes and across supported sizes. On desktop check 100%, 125% and 150% scaling, long Russian strings, keyboard navigation and visible focus. On narrow screens collapse secondary panels while keeping the text readable. Exercise applicable loading, empty, error and offline states. Minimum contrast is 4.5:1 for text and 3:1 for meaningful control borders.
+
+For a visual regression, compare the rendered component to its approved artwork at normal and high pixel density. Exercise the check against the former implementation before using it as a release check. The app’s [Omi render test](https://github.com/skvipers/apogeus-app/blob/main/test/omi_render_test.dart) covers framing, detail and the supplied SVG sequences.

@@ -6,9 +6,14 @@ from pathlib import Path
 
 import tomlkit
 from apogeus.config import Config
+from apogeus.modsystem import catalog
+from apogeus.permissions import Action, Level, Risk
 from apogeus.modsystem import Manifest, ManifestError
 
 from .store import Fault, require
+
+
+TMDB_CONFIG_KEYS = {"tmdb_api_key", "api_key", "tmdb_key", "key"}
 
 
 class ModulesApiMixin:
@@ -55,6 +60,8 @@ class ModulesApiMixin:
                         cfg_data = provided_cfg
                 except Exception:
                     pass
+            if i == "cinema" and isinstance(cfg_data, dict):
+                cfg_data = {k: v for k, v in cfg_data.items() if str(k).lower() not in TMDB_CONFIG_KEYS}
             loaded_m = self.registry.manifests.get(i)
             loaded = loaded_m is not None and m.status != "deprecated"
             required = i in getattr(self.registry, "always_enabled", ())
@@ -62,15 +69,23 @@ class ModulesApiMixin:
                 required or (i not in disabled_cfg and (not allowed_cfg or i in allowed_cfg))
             )
             origin_changed = loaded_m is not None and getattr(loaded_m, "origin", None) != getattr(m, "origin", None)
+            live_switch = m.tier == "installed" and not origin_changed
             g = graph.get(i) or {}
+            receipt = {}
+            root = getattr(self.registry, "plugins_dir", None)
+            if root and m.path and m.path.is_relative_to(root / ".catalog"):
+                receipt = self._read_json(root / ".catalog" / i / "active.json") or {}
             out.append(
                 dict(
                     id=i,
                     label=m.name,
+                    catalog_package={k: receipt[k] for k in ("source", "version", "sha256") if k in receipt},
                     enabled=enabled,
                     can_disable=not required,
+                    stopping=self.registry.draining(i) if hasattr(self.registry, "draining") else False,
                     loaded=loaded,
-                    pending_restart=(m.status != "deprecated" and (enabled != loaded or origin_changed)),
+                    live_switch=live_switch,
+                    pending_restart=(not live_switch and m.status != "deprecated" and (enabled != loaded or origin_changed)),
                     status=m.status,
                     tier=getattr(m, "tier", "installed"),
                     origin=getattr(m, "origin", "release"),
@@ -97,6 +112,7 @@ class ModulesApiMixin:
                         if getattr(j, "module_id", None) == i
                     ],
                     config=cfg_data if isinstance(cfg_data, dict) else None,
+                    **({"tmdb_key_configured": self.gateway.has_secret("TMDB_API_KEY")} if i == "cinema" else {}),
                     config_descriptions=getattr(m, "config_descriptions", {}),
                     onboarding_fields=[
                         key for key in getattr(loaded_m, "onboarding_fields", [])
@@ -133,6 +149,26 @@ class ModulesApiMixin:
         require(module_id in manifests, 404, "not_found")
         require(manifests[module_id].status != "deprecated", 409, "module_deprecated")
         require(enabled or module_id not in getattr(self.registry, "always_enabled", ()), 409, "module_required")
+        m = manifests[module_id]
+        loaded = self.registry.manifests.get(module_id)
+        def persist():
+            self._persist_module_enabled(module_id, enabled)
+
+        if m.tier == "installed" and (loaded is None or loaded.tier == "installed") and bool(loaded) != enabled:
+            from apogeus.assistant import Assistant
+            require(not enabled or not self.registry.draining(module_id), 409, "module_busy")
+
+            def apply():
+                publish = self.registry.prepare_change(module_id, m if enabled else None, Assistant.RESERVED)
+                publish(persist)
+                return module_id
+
+            self._owner_module_action("modules.enable" if enabled else "modules.disable", module_id, apply)
+        else:
+            persist()
+        return dict(id=module_id, enabled=enabled, modules=self._module_details())
+
+    def _persist_module_enabled(self, module_id, enabled):
         path = self.cfg.home / "config" / "apogeus.toml"
         path.parent.mkdir(parents=True, exist_ok=True)
         doc = (
@@ -158,7 +194,64 @@ class ModulesApiMixin:
         tmp = path.with_suffix(".api.tmp")
         tmp.write_text(tomlkit.dumps(doc), encoding="utf-8")
         tmp.replace(path)
-        return dict(id=module_id, enabled=enabled, modules=self._module_details())
+
+    def install_catalog_module(self, row, manifest, expected):
+        from apogeus.assistant import Assistant
+        mid = row["id"]
+        require(row["source"] in catalog.sources(self.cfg.home), 409, "source_removed")
+        m = self._all_manifests().get(mid)
+        require(not m or m.tier == "installed", 409, "module_protected")
+        root = self.registry.plugins_dir
+        pointer = root / ".catalog" / mid / "active.json"
+        previous = json.loads(pointer.read_text("utf-8")) if pointer.exists() else None
+        require(not previous or previous["source"] == row["source"], 409, "module_source_conflict")
+        if previous == row:
+            return dict(modules=self._module_details())
+        require(previous == expected, 409, "catalog_changed")
+        enabled = not m or next(r["enabled"] for r in self._module_details() if r["id"] == mid)
+        current = self.registry._apis.get(mid)
+        if self.registry.draining(mid) or (current and current.busy()):
+            raise Fault(409, "module_busy")
+
+        def persist():
+            catalog.write_atomic(pointer, row)
+            try:
+                if not m:
+                    self._persist_module_enabled(mid, True)
+            except Exception:
+                if previous:
+                    catalog.write_atomic(pointer, previous)
+                else:
+                    pointer.unlink()
+                raise
+
+        def activate():
+            if enabled:
+                self.registry.prepare_change(mid, manifest, Assistant.RESERVED)(persist)
+            else:
+                persist()
+            return mid
+
+        self._owner_module_action("modules.install", f"{mid} @ {row['source']} ({row['sha256']})", activate)
+        return dict(modules=self._module_details())
+
+    def _owner_module_action(self, name, description, apply):
+        # The owner-only API receives an explicit button press for this exact target.
+        action = Action(name, Level.ASK, description, apply, external=True, risk=Risk.HIGH)
+        outcome = self.permissions.submit(action)
+        if outcome.pending_id is not None:
+            outcome = self.permissions.confirm(outcome.pending_id)
+        require(outcome.status in ("done", "reported"), 409, "module_activation_failed")
+
+    def cinema_save_tmdb_key(self, value):
+        require("cinema" in self._all_manifests(), 404, "cinema_unavailable")
+        try:
+            self.gateway.save_tmdb_key(self.cfg.secrets_dir, value)
+        except ValueError:
+            raise Fault(422, "invalid_tmdb_key") from None
+        except OSError:
+            raise Fault(503, "secret_save_failed") from None
+        return {"tmdb_key_configured": True}
 
     def module_save_config(self, module_id, config):
         require(
@@ -167,6 +260,8 @@ class ModulesApiMixin:
             and isinstance(config, dict)
         )
         require(module_id in self._all_manifests(), 404, "not_found")
+        if module_id == "cinema":
+            require(not any(k.lower() in TMDB_CONFIG_KEYS for k in config), 422, "use_tmdb_key_setting")
         if module_id == "atmosphere":
             require(isinstance(config.get("allow_context"), bool), 422, "atmosphere_invalid_allow_context")
         if module_id == "music":

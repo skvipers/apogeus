@@ -1,6 +1,8 @@
 """Реестр модулей: загрузка, форк, события, сервисы, задачи и пересмотр."""
 from __future__ import annotations
 
+from contextlib import nullcontext
+import copy
 import datetime as dt
 import importlib.util
 import json
@@ -83,6 +85,8 @@ class Registry:
         self.modules_dir = modules_dir
         self.plugins_dir = plugins_dir
         self.custom_dir = custom_dir
+        self._apis = {}
+        self._draining = {}
         self.messengers = {}
         self.data_dir = data_dir
         self.permissions = permissions
@@ -151,7 +155,11 @@ class Registry:
         for origin, root in roots:
             if root is None or not root.is_dir():
                 continue
-            for mf, folder_tier in iter_manifest_paths(root, origin=origin):
+            paths = iter_manifest_paths(root, origin=origin)
+            if origin == "plugins" and root == self.plugins_dir:
+                from .catalog import active_packages
+                paths.extend(active_packages(root, errors))
+            for mf, folder_tier in paths:
                 try:
                     m = Manifest.load(mf, origin=origin)
                     if folder_tier is not None and m.tier != folder_tier:
@@ -219,6 +227,32 @@ class Registry:
         with self._events_lock:
             self.events[:] = snap["events"]
 
+    def _setup_one(self, m, reserved, *, preparing=False):
+        assert m.path is not None
+        if m.origin in ("plugins", "custom"):
+            violations = check_module_boundaries(m.path.parent, m.tier)
+            if violations:
+                raise ManifestError("нарушены границы модуля: " + "; ".join(violations[:3]))
+        code = m.path.parent / "module.py"
+        spec = importlib.util.spec_from_file_location(f"apogeus_mod_{m.id}", code)
+        if spec is None or spec.loader is None:
+            raise ManifestError(f"не удалось загрузить {code.name}")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        before = set(self.commands)
+        api = ModuleAPI(m, self)
+        api._preparing = preparing
+        try:
+            mod.setup(api)
+            clash = (set(self.commands) - before) & reserved
+            if clash:
+                raise ManifestError(f"команды {clash} зарезервированы ядром")
+        except Exception:
+            api.retire()
+            raise
+        return api
+
     def load_all(self, reserved: set[str] = frozenset(), enabled=None, disabled=None, *, active_channels=()):
         """Грузит модули из release, plugins и custom. Сломанный модуль не валит остальных: ошибка — в self.errors.
         enabled — белый список id (пусто = все); disabled — чёрный список id."""
@@ -237,23 +271,9 @@ class Registry:
                     continue
                 if m.id not in self.always_enabled and (m.id in deny or (allow and m.id not in allow)):
                     continue
-                assert m.path is not None
-                if m.origin in ("plugins", "custom"):
-                    violations = check_module_boundaries(m.path.parent, m.tier)
-                    if violations:
-                        raise ManifestError("нарушены границы модуля: " + "; ".join(violations[:3]))
-                code = m.path.parent / "module.py"
-                spec = importlib.util.spec_from_file_location(f"apogeus_mod_{m.id}", code)
-                if spec is None or spec.loader is None:
-                    raise ManifestError(f"не удалось загрузить {code.name}")
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
                 snap = self._snapshot_registrations()
-                before = set(self.commands)
-                mod.setup(ModuleAPI(m, self))
-                clash = (set(self.commands) - before) & reserved
-                if clash:
-                    raise ManifestError(f"команды {clash} зарезервированы ядром")
+                api = self._setup_one(m, reserved)
+                self._apis[m.id] = api
                 self.gateway.allow(f"module.{m.id}", m.network)
                 self.manifests[m.id] = m
             except Exception as e:
@@ -262,6 +282,96 @@ class Registry:
                 else:
                     self.messengers.pop(m.id, None)
                 self.errors.append(f"{m.id}: {type(e).__name__}: {e}")
+
+    def draining(self, mid):
+        old = self._draining.get(mid)
+        return old is not None and old.busy()
+
+    def prepare_change(self, mid, manifest, reserved):
+        """Prepare optional module registrations off-registry; publish on the owner loop."""
+        old = self._apis.get(mid)
+        if manifest and (self.draining(mid) or (old and old.busy())):
+            raise ManifestError("module_busy")
+        stage = copy.copy(self)
+        tables = self._snapshot_registrations()
+        tables.pop("events")
+        for key, value in tables.items():
+            setattr(stage, key, value)
+        stage.events = []
+        stage.manifests = dict(self.manifests)
+        stage.manifests.pop(mid, None)
+        for key in ("commands", "tools", "directives"):
+            table = getattr(stage, key)
+            for name in [name for name, row in table.items() if row.module_id == mid]:
+                del table[name]
+        stage.jobs = [job for job in stage.jobs if job.module_id != mid]
+        stage.services = {name: row for name, row in stage.services.items() if row[0] != mid}
+        for key in ("contexts", "owner_hooks", "reaction_hooks", "event_handlers"):
+            setattr(stage, key, [row for row in getattr(stage, key) if row[0] != mid])
+        for topic, handlers in list(stage.topic_handlers.items()):
+            remaining = [row for row in handlers if row[0] != mid]
+            if remaining:
+                stage.topic_handlers[topic] = remaining
+            else:
+                del stage.topic_handlers[topic]
+        if old:
+            for key, owned in old._named.items():
+                table = getattr(stage, key)
+                for name, fn in owned.items():
+                    if table.get(name) is fn:
+                        previous = old._previous[key][name]
+                        if previous is None:
+                            del table[name]
+                        else:
+                            table[name] = previous
+        api = None
+        if manifest:
+            protected = {key: set(getattr(stage, key)) for key in ("providers", "offer_labels")}
+            api = stage._setup_one(manifest, reserved, preparing=True)
+            if any(protected[key].intersection(names) for key, names in api._named.items()):
+                api.retire()
+                raise ManifestError("module_registration_conflict")
+            stage.manifests[mid] = manifest
+
+        def publish(persist):
+            # Prevent a fresh worker entering the old generation during the disk commit.
+            try:
+                with old._gate if old else nullcontext():
+                    if manifest and old and old.busy():
+                        raise ManifestError("module_busy")
+                    persist()
+                    if old:
+                        old.retire()
+            except Exception:
+                if api:
+                    api.retire()
+                raise
+            if old:
+                for pid, action in list(self.permissions.pending.items()):
+                    if action.name.startswith(mid + "."):
+                        self.permissions.pending.pop(pid, None)
+                # A later startup registration may have shadowed this module's provider.
+                for other in self._apis.values():
+                    for key, names in other._previous.items():
+                        for name, previous in names.items():
+                            if previous is not None and old._named[key].get(name) is previous:
+                                names[name] = old._previous[key][name]
+                if old.busy():
+                    self._draining[mid] = old
+                else:
+                    self._draining.pop(mid, None)
+            if api:
+                api._reg = self
+                api._preparing = False
+                self._draining.pop(mid, None)
+                self._apis[mid] = api
+            else:
+                self._apis.pop(mid, None)
+            self.gateway.set_module_hosts(mid, manifest.network if manifest else None)
+            self.__dict__.update({key: getattr(stage, key) for key in (*tables, "manifests")})
+            with self._events_lock:
+                self.events[:] = [event for event in self.events if event[3] != mid] + stage.events
+        return publish
 
     def fork_module(self, module_id: str) -> Manifest:
         """Перевести подключаемый модуль (installed) в самописный (custom) в <home>/modules/<id>.

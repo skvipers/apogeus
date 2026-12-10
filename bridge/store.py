@@ -48,6 +48,10 @@ class Store:
                 CREATE TABLE IF NOT EXISTS files(id TEXT PRIMARY KEY,v TEXT,body BLOB);
                 CREATE TABLE IF NOT EXISTS artifact_links(id TEXT PRIMARY KEY,title TEXT NOT NULL,url TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS requests(k TEXT PRIMARY KEY,signature TEXT,status INTEGER,v TEXT);
+                CREATE TABLE IF NOT EXISTS interactive_cards(
+                    message_id TEXT NOT NULL, card_id TEXT NOT NULL, state TEXT NOT NULL, pending TEXT,
+                    PRIMARY KEY(message_id,card_id)
+                );
                 CREATE TABLE IF NOT EXISTS jobs(seq INTEGER PRIMARY KEY,id TEXT,state TEXT);
                 CREATE TABLE IF NOT EXISTS guest_turns(
                     account TEXT NOT NULL, seq INTEGER NOT NULL, client_key TEXT NOT NULL,
