@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from pathlib import Path
 from uuid import uuid4
 
-from . import HEALTH_PROTOCOL, __version__
+from . import HEALTH_PROTOCOL, __version__, public_data
 from .media import attachments as att
 from .selfdev.agents import Agents
 from .assistant import Assistant, Reply
@@ -178,6 +178,8 @@ class App:
             ("web", "быстрая справка из интернета со ссылками (10–60 с): web <запрос>. Для фактов, которые "
                     "устаревают: цены, законы, сервисы, версии. Большое исследование — researcher",
              self.selfview.web),
+            ("public_data", public_data.HELP,
+             lambda args: public_data.request(args, self.gateway, self.permissions)),
         ):
             if tname == "web" and self.selfview.web_fn is None:
                 continue

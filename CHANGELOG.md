@@ -1,5 +1,12 @@
 # Apogeus Changelog
 
+## 0.8.162-beta.4 — 2026-12-18
+
+- Model-authored cards support local variables, inventory, conditional moves, outcomes and story updates in the same message. Existing cards using retired game rules keep their last view as an archive.
+- Refresh public JSON or CSV charts and tables in place. The owner can approve one request or remember a GET endpoint and query parameter names. Values may change. Revoke saved permissions in Settings.
+- Pin cards in app build 99 to see live summaries and built-in icons while the original message is off screen.
+- Projects remains an early implementation.
+
 ## 0.8.161-beta.3 — 2026-12-11
 
 - The assistant can send interactive cards with charts, tables, text inputs and games. Prepared choices update the original message without a model call. Cards retain their state when the chat reopens.

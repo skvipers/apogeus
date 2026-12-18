@@ -14,6 +14,7 @@ from pathlib import Path
 import tomlkit
 from apogeus.app import App
 from apogeus.assistant import Reply
+from apogeus.permissions import PublicRead
 from apogeus.config import Config
 from apogeus.channels.messenger import ReplyText, format_reply_context
 from apogeus.modsystem.api import module_language
@@ -355,6 +356,7 @@ class ChannelApp(WorkspaceApiMixin, ModulesApiMixin, ProposalsApiMixin, ModelsAp
         a.update(state=state)
         if state != "pending":
             a["choices"] = []
+            a["decided_at"] = int(time.time())
         db.execute(
             "INSERT OR REPLACE INTO actions VALUES (?,?)", (a["id"], json.dumps(a))
         )
@@ -482,7 +484,7 @@ class ChannelApp(WorkspaceApiMixin, ModulesApiMixin, ProposalsApiMixin, ModelsAp
         for i in ids:
             p = self.permissions.pending[int(i)]
             choices = ["once", "cancel"]
-            if self.permissions.can_always(int(i)):
+            if self.permissions.can_always(int(i)) or (isinstance(p, PublicRead) and p.scope):
                 choices.insert(1, "always")
             self.action(
                 db,
@@ -490,6 +492,7 @@ class ChannelApp(WorkspaceApiMixin, ModulesApiMixin, ProposalsApiMixin, ModelsAp
                     id=i,
                     message_id=m["id"],
                     description=p.description,
+                    **(dict(scope=p.scope, title=p.title, url=p.url) if isinstance(p, PublicRead) else {}),
                     risk=self.permissions.effective_risk(p).name.lower(),
                     choices=choices,
                     expires_at=datetime.fromtimestamp(
@@ -512,8 +515,11 @@ class ChannelApp(WorkspaceApiMixin, ModulesApiMixin, ProposalsApiMixin, ModelsAp
         )
         require(a["state"] == "pending", 409, "already_decided")
         require(choice in a["choices"])
+        pending = self.permissions.pending[int(aid)]
+        public = isinstance(pending, PublicRead)
+        require(not public or a.get("scope") == pending.scope, 409, "scope_changed")
         require(
-            choice != "always" or self.permissions.can_always(int(aid)),
+            choice != "always" or self.permissions.can_always(int(aid)) or (public and pending.scope),
             403,
             "choice_forbidden",
         )
@@ -522,7 +528,8 @@ class ChannelApp(WorkspaceApiMixin, ModulesApiMixin, ProposalsApiMixin, ModelsAp
             result = (
                 self.permissions.reject(int(aid))
                 if choice == "cancel"
-                else self.permissions.confirm(int(aid), always=choice == "always")
+                else self.permissions.confirm(int(aid), always=choice == "always" and not public,
+                                              save_read=choice == "always" and public, once=choice == "once")
             )
         finally:
             self.api_decision = False
@@ -598,9 +605,6 @@ class ChannelApp(WorkspaceApiMixin, ModulesApiMixin, ProposalsApiMixin, ModelsAp
                 return
             mid = row[0]
             m = get(db, "messages", mid)
-            if card_actions.typed_letter(db, self.store, m):
-                db.execute("DELETE FROM jobs WHERE id=?", (mid,))
-                return
             db.execute("UPDATE jobs SET state='running' WHERE id=?", (mid,))
         stream = StreamingReply(self.store, mid, self.personality.assistant_name)
         try:

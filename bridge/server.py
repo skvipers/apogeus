@@ -3,7 +3,7 @@
 import re
 import asyncio
 import base64
-from datetime import date
+from datetime import date, datetime
 import hashlib
 import hmac
 import json
@@ -12,6 +12,7 @@ from urllib.parse import quote
 
 from aiohttp import web
 from apogeus.assistant import Reply
+from apogeus.public_data import DataResult
 from apogeus.modsystem import catalog
 from apogeus.media.tts import VoiceFail, clean_for_speech
 from apogeus.channels.guests import APP_ACCOUNT, MAX_GUEST_TEXT
@@ -219,6 +220,16 @@ def application(core, token=None, *, locugard=None, releases_dir=None, release_o
 
     async def read(req):
         path = req.match_info["path"]
+        if path == "permissions":
+            saved = await asyncio.to_thread(core.permissions.saved)
+            with store.tx() as db:
+                history = [json.loads(v) for v, in db.execute(
+                    "SELECT v FROM actions WHERE json_extract(v,'$.state')='approved' "
+                    "ORDER BY rowid DESC LIMIT 50")]
+                revoked = [json.loads(v) for v, in db.execute(
+                    "SELECT v FROM meta WHERE k LIKE 'permission-revoked:%' ORDER BY rowid DESC LIMIT 50")]
+            return web.json_response(dict(saved=saved, history=history, revoked=revoked),
+                                     headers={"Cache-Control": "no-store"})
         if path == "modules/catalog":
             return web.json_response(await catalog_view())
         if re.fullmatch(r"messages/[0-9a-f-]{36}", path):
@@ -470,7 +481,11 @@ def application(core, token=None, *, locugard=None, releases_dir=None, release_o
 
         card_target = re.fullmatch(r"messages/([0-9a-f-]{36})/card-action", path)
         if req.method == "POST" and card_target:
-            result = await asyncio.to_thread(card_actions.move, core, card_target[1], p, key, signature)
+            if "refresh" in p:
+                result = await asyncio.wrap_future(core.schedule(
+                    lambda: card_actions.refresh(core, card_target[1], p, key, signature)))
+            else:
+                result = await asyncio.to_thread(card_actions.move, core, card_target[1], p, key, signature)
             return web.json_response(result, headers={"Cache-Control": "no-store"})
 
         # Slow non-mutating probes and installers must not hold an SQLite transaction
@@ -660,7 +675,14 @@ def application(core, token=None, *, locugard=None, releases_dir=None, release_o
                     require(row[1] != 0, 409, "decision_interrupted")
                     return row[1], json.loads(row[2])
                 status = 200
-                if req.method == "POST" and path in ("attachments", "artifacts/upload"):
+                if req.method == "POST" and re.fullmatch(r"permissions/[a-f0-9]{64}/revoke", path):
+                    require(not p)
+                    entry = core.permissions.revoke(path.split("/")[1])
+                    require(entry is not None, 404, "permission_not_found")
+                    entry.update(state="revoked", decided_at=int(datetime.now().timestamp()))
+                    db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("permission-revoked:"+key, json.dumps(entry)))
+                    result = {"revoked": entry["id"]}
+                elif req.method == "POST" and path in ("attachments", "artifacts/upload"):
                     status, result = 201, store.file(db, p["name"], p["mime"], body)
                     if path == "artifacts/upload":
                         result = file_artifact(result)
@@ -943,8 +965,11 @@ def application(core, token=None, *, locugard=None, releases_dir=None, release_o
                     raise
                 with store.tx() as db:
                     result = get(db, "actions", result["id"])
+                    result["choice"] = p["choice"]
                     core.action(db, result, state)
-                    if text:
+                    if isinstance(text, DataResult):
+                        core.capture(db, Reply(str(text), cards=text.rich_cards), "core", parent=result["message_id"])
+                    elif text and state != "cancelled" and not isinstance(text, card_actions.RefreshReceipt):
                         store.message(
                             db, "assistant", text, "core", parent=result["message_id"],
                             buttons=core._serialize_buttons(getattr(text, "buttons", [])),
@@ -967,6 +992,7 @@ def application(core, token=None, *, locugard=None, releases_dir=None, release_o
             path in ("settings", "owner/profile", "owner/first-contact/identity", "owner/first-contact/routine",
                      "memory", "memory/delete", "cinema/watched", "proposals")
             or path.startswith("actions/")
+            or path.startswith("permissions/")
             or (path.startswith("messages/") and path.endswith("/button"))
             or path.startswith("modules/")
             or path == "notes" or path.startswith("notes/")

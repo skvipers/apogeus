@@ -8,8 +8,12 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
+import ipaddress
 import json
 import re
+import socket
+import ssl
 import threading
 import tempfile
 import time
@@ -53,6 +57,31 @@ class GatewayError(Exception):
 
 class Blocked(GatewayError):
     pass
+
+
+class _PublicHTTPS(http.client.HTTPSConnection):
+    """Connect only to a checked public address. TLS still verifies the original DNS name."""
+
+    def connect(self):
+        addresses = socket.getaddrinfo(self.host, 443, type=socket.SOCK_STREAM)
+        public = []
+        for _, _, _, _, address in addresses:
+            ip = ipaddress.ip_address(address[0])
+            if (not ip.is_global or ip.is_multicast or ip.is_reserved or ip.is_loopback
+                    or ip.is_link_local or (ip.version == 6 and
+                    (ip.ipv4_mapped or ip.sixtofour or ip.teredo or ip not in ipaddress.ip_network("2000::/3")))):
+                raise Blocked("Публичный источник недоступен по этому адресу.")
+            public.append(str(ip))
+        if not public:
+            raise Blocked("Публичный адрес не найден.")
+        # A numeric address avoids a second hostname lookup between validation and connect.
+        address = next((ip for ip in public if ":" not in ip), public[0])
+        sock = socket.create_connection((address, 443), timeout=self.timeout)
+        try:
+            self.sock = ssl.create_default_context().wrap_socket(sock, server_hostname=self.host)
+        except Exception:
+            sock.close()
+            raise
 
 
 def load_secrets(secrets_dir: Path) -> dict[str, str]:
@@ -260,6 +289,59 @@ class Gateway:
             except OSError:
                 return
             self._skipped = 0
+
+    def public_target(self, url: str) -> urllib.parse.SplitResult:
+        """Validate before showing a one-time approval. No DNS, credentials or substitutions."""
+        if (not isinstance(url, str) or not 1 <= len(url) <= 1500 or not url.isascii()
+                or not url.isprintable() or re.search(r'[ <>"\\#{}`]|%(?![0-9a-fA-F]{2})', url)):
+            raise Blocked("Нужен корректный публичный HTTPS-адрес.")
+        try:
+            parsed = urllib.parse.urlsplit(url)
+            host = parsed.hostname or ""
+        except ValueError:
+            raise Blocked("Недопустимый адрес.") from None
+        if (parsed.scheme != "https" or parsed.netloc.lower() not in (host, host + ":443")
+                or len(host) > 253 or not re.fullmatch(
+                    r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", host)
+                or host.endswith((".localhost", ".local", ".internal", ".home.arpa"))):
+            raise Blocked("Нужен публичный домен HTTPS без логина и нестандартного порта.")
+        decoded = urllib.parse.unquote(url)
+        if (not decoded.isprintable() or "{secret:" in decoded.lower()
+                or any(re.search(r"token|secret|passw|key|auth|signature|^sig$", name, re.I)
+                       for name, _ in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True))):
+            raise Blocked("Параметры авторизации и секреты запрещены.")
+        self._check_no_plain_secrets(url)
+        return parsed
+
+    def public_get(self, url: str) -> bytes:
+        """One approved GET only. Do not extend any caller's persistent host permissions."""
+        parsed = self.public_target(url)
+        rec = dict(ts=round(time.time(), 3), caller="core.public_data", method="GET",
+                   host=parsed.hostname, path="[public data]", bytes_out=0, status="error")
+        connection = _PublicHTTPS(parsed.hostname, timeout=12)
+        limit = 1024 * 1024
+        try:
+            target = parsed.path or "/"
+            if parsed.query:
+                target += "?" + parsed.query
+            connection.request("GET", target, headers={"Accept": "application/json, text/csv",
+                                                       "User-Agent": "Apogeus/1.0"})
+            with connection.getresponse() as response:
+                rec["status"] = response.status
+                if response.status != 200:
+                    raise GatewayError(f"Источник ответил HTTP {response.status}.")
+                if response.getheader("Content-Encoding", "identity").lower() != "identity":
+                    raise GatewayError("Сжатый ответ не поддерживается.")
+                body = response.read(limit + 1)
+                rec["bytes_in"] = len(body)
+                if len(body) > limit:
+                    raise GatewayError("Ответ больше 1 МиБ. Сузь запрос.")
+                return body
+        except (OSError, http.client.HTTPException, ValueError) as exc:
+            raise GatewayError(f"Не удалось получить данные ({type(exc).__name__}).") from None
+        finally:
+            connection.close()
+            self._log(rec)
 
     # --- request ---
     def request(self, caller: str, method: str, url: str, *, json_body=None, data: bytes | None = None,

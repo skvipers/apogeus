@@ -11,6 +11,8 @@ Use this guide for the Flutter app, terminal, chat cards and first contact. The 
 
 ## Conversation and first contact
 
+Pinned interactive cards share one 48 logical pixel strip below the header while their original panels are outside the viewport. The strip uses the mini player's surface, one bundled Material icon and a single line of text. Truncated text has a tooltip. The title opens the full card. With several pins, the icon opens the selection menu. A missing summary falls back to the original title and pin. The strip shows the same saved revision as the card, including while offline.
+
 - Preserve essential content and permitted actions in each channel's native presentation and in its text fallback. Keep ordinary replies conversational. A confirmation names the target and consequence, labels the button with the action, and reports what actually happened.
 - Keep chat input available during onboarding. Allow optional steps to be skipped and resumed after restart. Readiness and saved preferences must reflect successful checks or writes. Initiative settings preserve the existing permission boundaries. Check the [onboarding state](../bridge/first_contact.py) and [preference handlers](../bridge/first_contact_preferences.py).
 

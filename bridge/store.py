@@ -161,6 +161,16 @@ class Store:
                 (before,),
             )
         ]
+        # Snapshot.actions only contains pending work. Carry the matching decision
+        # on historical rows too, including pages loaded after a reconnect.
+        for msg in rows[:50]:
+            if msg.get("action_ids"):
+                details = {}
+                for aid in msg["action_ids"]:
+                    row = db.execute("SELECT v FROM actions WHERE id=?", (aid,)).fetchone()
+                    if row and (action := json.loads(row[0])).get("message_id") == msg["id"]:
+                        details[aid] = action
+                msg["action_details"] = details
         return dict(
             messages=list(reversed(rows[:50])),
             next_before=str(rows[49]["seq"]) if len(rows) > 50 else None,
